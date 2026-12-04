@@ -1,0 +1,811 @@
+const clientForm = document.querySelector("#clientForm");
+const clientTable = document.querySelector("#clientTable");
+const rechercheClient = document.querySelector("#rechercheClient");
+const filtreTypeClient = document.querySelector("#filtreTypeClient");
+const equipmentClient = document.querySelector("#equipmentClient");
+const equipmentForm = document.querySelector("#equipmentForm");
+const rechercheEquipement = document.querySelector("#rechercheEquipement");
+const incidentForm = document.querySelector("#incidentForm");
+const incidentClient = document.querySelector("#incidentClient");
+const incidentEquipment = document.querySelector("#incidentEquipment");
+const incidentTable = document.querySelector("#incidentTable");
+
+// Gestion des interventions
+const interventionForm = document.getElementById("interventionForm");
+const interventionClient = document.getElementById("interventionClient");
+const interventionEquipment = document.getElementById("interventionEquipment");
+const interventionDate = document.getElementById("interventionDate");
+const interventionResult = document.getElementById("interventionResult");
+const interventionTable = document.getElementById("interventionTable");
+// Récupérer les clients enregistrés
+let clients = JSON.parse(localStorage.getItem("clients")) || [];
+let equipements = JSON.parse(localStorage.getItem("equipements")) || [];
+let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
+let interventions = JSON.parse(localStorage.getItem("interventions")) || [];
+
+
+// Fonction pour charger les clients dans la liste déroulante
+
+function chargerClients() {
+
+    // Liste des clients pour les équipements
+    equipmentClient.innerHTML = '<option value="">Choisir un client</option>';
+
+    clients.forEach(function(client) {
+
+        const option = document.createElement("option");
+
+        option.value = client.nom;
+        option.textContent = client.nom;
+
+        equipmentClient.appendChild(option);
+
+    });
+
+    // Liste des clients pour les incidents
+    incidentClient.innerHTML = '<option value="">Choisir un client</option>';
+
+    clients.forEach(function(client) {
+
+        const optionIncident = document.createElement("option");
+
+        optionIncident.value = client.nom;
+        optionIncident.textContent = client.nom;
+
+        incidentClient.appendChild(optionIncident);
+
+    });
+
+    // Liste des clients pour les interventions
+interventionClient.innerHTML = '<option value="">Choisir un client</option>';
+
+clients.forEach(function(client) {
+
+    const optionIntervention = document.createElement("option");
+
+    optionIntervention.value = client.nom;
+    optionIntervention.textContent = client.nom;
+
+    interventionClient.appendChild(optionIntervention);
+
+});
+
+}
+
+// Filtrer les équipements selon le client choisi pour une intervention
+
+interventionClient.addEventListener("change", function() {
+
+    const clientSelectionne = interventionClient.value;
+
+    interventionEquipment.innerHTML =
+        '<option value="">Choisir un équipement</option>';
+
+    equipements.forEach(function(equipement) {
+
+        if (equipement.client === clientSelectionne) {
+
+            const option = document.createElement("option");
+
+            option.value = equipement.nom;
+            option.textContent = equipement.nom;
+
+            interventionEquipment.appendChild(option);
+
+        }
+
+    });
+
+});
+
+// Filtrer les équipements selon le client choisi
+incidentClient.addEventListener("change", function() {
+
+    const clientSelectionne = incidentClient.value;
+
+    incidentEquipment.innerHTML =
+        '<option value="">Choisir un équipement</option>';
+
+    equipements.forEach(function(equipement) {
+
+        if (equipement.client === clientSelectionne) {
+
+            const option = document.createElement("option");
+
+            option.value = equipement.nom;
+            option.textContent = equipement.nom;
+
+            incidentEquipment.appendChild(option);
+
+        }
+
+    });
+
+});
+
+
+
+
+function afficherEquipements() {
+
+    const equipmentTable = document.querySelector("#equipmentTable");
+
+    equipmentTable.innerHTML = "";
+
+    const recherche = rechercheEquipement.value.toLowerCase();
+
+    const equipementsFiltres = equipements.filter(function(equipement) {
+    return (
+        equipement.nom.toLowerCase().includes(recherche) ||
+        equipement.client.toLowerCase().includes(recherche)
+    );
+    });
+
+    equipementsFiltres.forEach(function(equipement) {
+    const index = equipements.indexOf(equipement);
+
+        const ligne = document.createElement("tr");
+
+        ligne.innerHTML = `
+             <td>${equipement.nom}</td>
+            <td>${equipement.client}</td>
+            <td>
+                <button onclick="modifierEquipement(${index})">
+                    Modifier
+                 </button>
+
+                 <button onclick="supprimerEquipement(${index})">
+                     Supprimer
+                 </button>
+             </td>
+        `;
+
+        equipmentTable.appendChild(ligne);
+
+    });
+
+}
+
+function modifierEquipement(index) {
+
+    const equipement = equipements[index];
+
+    const nouveauNom = prompt(
+        "Modifier le nom de l'équipement :",
+        equipement.nom
+    );
+
+    if (nouveauNom === null || nouveauNom.trim() === "") {
+        return;
+    }
+
+    const nouveauClient = prompt(
+        "Modifier le client associé :",
+        equipement.client
+    );
+
+    if (nouveauClient === null || nouveauClient.trim() === "") {
+        return;
+    }
+
+    equipement.nom = nouveauNom;
+    equipement.client = nouveauClient;
+
+    localStorage.setItem("equipements", JSON.stringify(equipements));
+
+    afficherEquipements();
+    actualiserDashboard();
+}
+
+// Afficher les incidents
+
+function afficherIncidents() {
+
+    incidentTable.innerHTML = "";
+
+    incidents.forEach(function(incident) {
+
+        const ligne = document.createElement("tr");
+
+        ligne.innerHTML = `
+            <td>${incident.client}</td>
+            <td>${incident.equipement}</td>
+            <td>${incident.description}</td>
+            <td>${incident.priorite || "Non définie"}</td>
+            <td>${incident.statut}</td>
+
+            <td>
+                <button onclick="modifierIncident(${incidents.indexOf(incident)})">
+                     Modifier
+                 </button>
+
+                 <button onclick="supprimerIncident(${incidents.indexOf(incident)})">
+                     Supprimer
+                 </button>
+            </td>
+
+        `;
+
+        incidentTable.appendChild(ligne);
+
+    });
+
+}
+
+function modifierIncident(index) {
+
+    const incident = incidents[index];
+
+    const nouveauClient = prompt(
+    "Modifier le client :",
+    incident.client
+);
+
+if (nouveauClient === null || nouveauClient.trim() === "") {
+    return;
+}
+    
+    const nouvelEquipement = prompt(
+    "Modifier l'équipement :",
+    incident.equipement
+);
+
+if (nouvelEquipement === null || nouvelEquipement.trim() === "") {
+    return;
+}
+
+    const nouvelleDescription = prompt(
+        "Modifier la description :",
+        incident.description
+    );
+
+    if (nouvelleDescription === null || nouvelleDescription.trim() === "") {
+        return;
+    }
+
+    const nouvellePriorite = prompt(
+        "Nouvelle priorité (Haute, Moyenne, Basse) :",
+        incident.priorite
+    );
+
+    if (nouvellePriorite === null) {
+        return;
+    }
+
+    const nouveauStatut = prompt(
+        "Nouveau statut (En attente, En cours, Résolu) :",
+        incident.statut
+    );
+
+    if (nouveauStatut === null) {
+        return;
+    }
+
+    incident.description = nouvelleDescription;
+    incident.priorite = nouvellePriorite;
+    incident.statut = nouveauStatut;
+    incident.client = nouveauClient;
+    incident.equipement = nouvelEquipement;
+
+    localStorage.setItem("incidents", JSON.stringify(incidents));
+
+    afficherIncidents();
+    actualiserDashboard();
+}
+
+// Fonction pour afficher les clients dans le tableau
+function afficherClients() {
+
+    clientTable.innerHTML = "";
+
+    clients.forEach(function(client, index) {
+
+        const ligne = document.createElement("tr");
+
+        ligne.innerHTML = `
+            <td>${client.nom}</td>
+            <td>${client.type}</td>
+            <td>${client.telephone}</td>
+            <td>${client.email}</td>
+            <td>
+                <button onclick="modifierClient(${index})">
+                    Modifier
+                </button>
+
+                <button onclick="supprimerClient(${index})">
+                    Supprimer
+                </button>
+            </td>
+        `;
+
+        clientTable.appendChild(ligne);
+
+    });
+
+} // Fin de afficherClients()
+
+
+// Fonction indépendante
+function modifierClient(index) {
+
+    const client = clients[index];
+
+    const nouveauNom = prompt("Modifier le nom :", client.nom);
+
+    if (nouveauNom === null || nouveauNom.trim() === "") {
+        return;
+    }
+
+    const nouveauType = prompt("Modifier le type :", client.type);
+
+    if (nouveauType === null || nouveauType.trim() === "") {
+        return;
+    }
+
+    const nouveauTelephone = prompt("Modifier le téléphone :", client.telephone);
+
+    if (nouveauTelephone === null || nouveauTelephone.trim() === "") {
+        return;
+    }
+
+    const nouvelEmail = prompt("Modifier l'email :", client.email);
+
+    if (nouvelEmail === null || nouvelEmail.trim() === "") {
+        return;
+    }
+
+    client.nom = nouveauNom;
+    client.type = nouveauType;
+    client.telephone = nouveauTelephone;
+    client.email = nouvelEmail;
+
+    localStorage.setItem("clients", JSON.stringify(clients));
+
+    afficherClients();
+    actualiserDashboard();
+}
+
+function filtrerClients() {
+
+    const recherche = rechercheClient.value.toLowerCase();
+    const typeSelectionne = filtreTypeClient.value;
+
+    clientTable.innerHTML = "";
+
+    clients.forEach(function(client, index) {
+
+        const correspondRecherche = client.nom.toLowerCase().includes(recherche);
+
+        const correspondType = typeSelectionne === "Tous" || client.type === typeSelectionne;
+
+        if (correspondRecherche && correspondType) {
+
+            const ligne = document.createElement("tr");
+
+            ligne.innerHTML = `
+                <td>${client.nom}</td>
+                <td>${client.type}</td>
+                <td>${client.telephone}</td>
+                <td>${client.email}</td>
+                <td>
+                    <button onclick="supprimerClient(${index})">
+                        Supprimer
+                    </button>
+                </td>
+            `;
+
+            clientTable.appendChild(ligne);
+
+        }
+
+    });
+
+}
+
+rechercheEquipement.addEventListener("input", function() {
+    afficherEquipements();
+});
+
+rechercheClient.addEventListener("input", filtrerClients);
+
+filtreTypeClient.addEventListener("change", filtrerClients);
+function supprimerClient(index) {
+
+    const client = clients[index];
+
+    const possedeEquipements = equipements.some(function(equipement) {
+        return equipement.client.trim() === client.nom.trim();
+    });
+
+    if (possedeEquipements) {
+        alert("Impossible de supprimer ce client : il possède encore des équipements.");
+        return;
+    }
+
+    const confirmation = confirm("Voulez-vous vraiment supprimer ce client ?");
+
+    if (confirmation) {
+
+        clients.splice(index, 1);
+
+        localStorage.setItem("clients", JSON.stringify(clients));
+
+        afficherClients();
+        chargerClients();
+        actualiserDashboard();
+
+    }
+
+}
+
+
+
+// Ajouter un nouveau client
+clientForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const type = document.querySelector("#clientType").value;
+    const nom = document.querySelector("#clientName").value;
+    const telephone = document.querySelector("#clientPhone").value;
+    const email = document.querySelector("#clientEmail").value;
+
+    const client = {
+        type: type,
+        nom: nom,
+        telephone: telephone,
+        email: email
+    };
+
+    // Ajouter le client
+    clients.push(client);
+
+    // Enregistrer les clients
+    localStorage.setItem("clients", JSON.stringify(clients));
+
+    // Actualiser les affichages
+    afficherClients();
+    chargerClients();
+    actualiserDashboard();
+
+    // Vider le formulaire
+    clientForm.reset();
+
+    console.table(clients);
+
+});
+
+// Ajouter un équipement
+equipmentForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const nom = document.querySelector("#equipmentName").value;
+    const client = equipmentClient.value;
+
+    const equipement = {
+        nom: nom,
+        client: client
+    };
+
+    equipements.push(equipement);
+
+    localStorage.setItem("equipements", JSON.stringify(equipements));
+
+    afficherEquipements();
+    actualiserDashboard();
+
+    equipmentForm.reset();
+
+});
+
+//supprimerEquipement
+function supprimerEquipement(index) {
+
+    const equipement = equipements[index];
+
+    const utiliseDansIncident = incidents.some(function(incident) {
+        return incident.equipement === equipement.nom;
+    });
+
+    const utiliseDansIntervention = interventions.some(function(intervention) {
+        return intervention.equipement === equipement.nom;
+    });
+
+    if (utiliseDansIncident || utiliseDansIntervention) {
+        alert("Impossible de supprimer cet équipement : il est associé à un incident ou à une intervention.");
+        return;
+    }
+
+    const confirmation = confirm("Voulez-vous vraiment supprimer cet équipement ?");
+
+    if (confirmation) {
+
+        equipements.splice(index, 1);
+
+        localStorage.setItem("equipements", JSON.stringify(equipements));
+
+        afficherEquipements();
+        actualiserDashboard();
+
+    }
+
+}
+
+// Ajouter un incident
+incidentForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const client = incidentClient.value;
+    const equipement = incidentEquipment.value;
+    const description = document.querySelector("#incidentDescription").value;
+
+const incident = {
+    client: client,
+    equipement: equipement,
+    description: description,
+    priorite: incidentPriority.value,
+    statut: "En attente"
+};
+
+    incidents.push(incident);
+
+    localStorage.setItem("incidents", JSON.stringify(incidents));
+
+    afficherIncidents();
+    actualiserDashboard();
+
+    incidentForm.reset();
+
+    incidentEquipment.innerHTML =
+        '<option value="">Choisir un équipement</option>';
+
+});
+
+
+function modifierStatut(index, nouveauStatut) {
+
+    incidents[index].statut = nouveauStatut;
+
+    localStorage.setItem("incidents", JSON.stringify(incidents));
+
+    afficherIncidents();
+    actualiserDashboard()
+
+}
+
+
+function supprimerIncident(index) {
+
+    const confirmation = confirm("Voulez-vous vraiment supprimer cet incident ?");
+
+    if (confirmation) {
+
+        incidents.splice(index, 1);
+
+        localStorage.setItem("incidents", JSON.stringify(incidents));
+
+        afficherIncidents();
+
+    }
+
+}
+
+
+// GESTION DES INTERVENTIONS
+// ENREGISTRER UNE INTERVENTION
+
+interventionForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const intervention = {
+        client: interventionClient.value,
+        equipement: interventionEquipment.value,
+        description: document.querySelector("#interventionDescription").value,
+        date: interventionDate.value,
+        resultat: interventionResult.value
+    };
+
+    interventions.push(intervention);
+
+    localStorage.setItem("interventions", JSON.stringify(interventions));
+
+    afficherInterventions();
+    actualiserDashboard();
+
+    console.log("Intervention enregistrée :", intervention);
+
+    interventionForm.reset();
+
+    interventionEquipment.innerHTML =
+        '<option value="">Choisir un équipement</option>';
+
+});
+
+// Afficher les interventions
+
+function afficherInterventions() {
+
+    interventionTable.innerHTML = "";
+
+    interventions.forEach(function(intervention, index) {
+
+        const ligne = document.createElement("tr");
+
+        ligne.innerHTML = `
+    <td>${intervention.client}</td>
+    <td>${intervention.equipement}</td>
+    <td>${intervention.description}</td>
+    <td>${intervention.date}</td>
+
+    <td>
+        <select onchange="modifierResultatIntervention(${index}, this.value)">
+            <option value="En attente" ${intervention.resultat === "En attente" ? "selected" : ""}>En attente</option>
+            <option value="En cours" ${intervention.resultat === "En cours" ? "selected" : ""}>En cours</option>
+            <option value="Terminée" ${intervention.resultat === "Terminée" ? "selected" : ""}>Terminée</option>
+        </select>
+    </td>
+
+    <td>
+        <button onclick="supprimerIntervention(${index})">
+            Supprimer
+            <button onclick="modifierIntervention(${index})">
+              Modifier
+        </button>
+        </button>
+    </td>
+    `;
+
+        interventionTable.appendChild(ligne);
+
+    });
+
+}
+
+function modifierIntervention(index) {
+
+    const intervention = interventions[index];
+
+    const nouveauClient = prompt(
+        "Modifier le client :",
+        intervention.client
+    );
+
+    if (nouveauClient === null || nouveauClient.trim() === "") {
+        return;
+    }
+
+    const nouvelEquipement = prompt(
+        "Modifier l'équipement :",
+        intervention.equipement
+    );
+
+    if (nouvelEquipement === null || nouvelEquipement.trim() === "") {
+        return;
+    }
+
+    const nouvelleDescription = prompt(
+        "Modifier la description :",
+        intervention.description
+    );
+
+    if (nouvelleDescription === null || nouvelleDescription.trim() === "") {
+        return;
+    }
+
+    const nouvelleDate = prompt(
+        "Modifier la date :",
+        intervention.date
+    );
+
+    if (nouvelleDate === null || nouvelleDate.trim() === "") {
+        return;
+    }
+
+    const nouveauResultat = prompt(
+        "Nouveau résultat (En attente, En cours, Terminée) :",
+        intervention.resultat
+    );
+
+    if (nouveauResultat === null || nouveauResultat.trim() === "") {
+        return;
+    }
+
+    intervention.client = nouveauClient;
+    intervention.equipement = nouvelEquipement;
+    intervention.description = nouvelleDescription;
+    intervention.date = nouvelleDate;
+    intervention.resultat = nouveauResultat;
+
+    localStorage.setItem("interventions", JSON.stringify(interventions));
+
+    afficherInterventions();
+    actualiserDashboard();
+}
+
+function modifierResultatIntervention(index, nouveauResultat) {
+
+    interventions[index].resultat = nouveauResultat;
+
+    localStorage.setItem("interventions", JSON.stringify(interventions));
+
+    afficherInterventions();
+
+    actualiserDashboard();
+}
+
+function supprimerIntervention(index) {
+
+    const confirmation = confirm("Voulez-vous vraiment supprimer cette intervention ?");
+
+    if (confirmation) {
+
+        interventions.splice(index, 1);
+
+        localStorage.setItem("interventions", JSON.stringify(interventions));
+
+        afficherInterventions();
+        actualiserDashboard();
+
+    }
+
+}
+
+function actualiserDashboard() {
+
+    document.querySelector("#totalClients").textContent = clients.length;
+
+    document.querySelector("#totalEquipements").textContent = equipements.length;
+
+    document.querySelector("#totalIncidents").textContent = incidents.length;
+
+    document.querySelector("#totalInterventions").textContent = interventions.length;
+    
+    const incidentsNonResolus = incidents.filter(incident =>
+    incident.statut !== "Résolu"
+).length;
+
+document.querySelector("#incidentsNonResolus").textContent = incidentsNonResolus;
+
+const interventionsEnAttente = interventions.filter(intervention =>
+    intervention.resultat === "En attente"
+).length;
+
+document.querySelector("#interventionsEnAttente").textContent = interventionsEnAttente;
+
+const interventionsTerminees = interventions.filter(intervention =>
+    intervention.resultat === "Terminée"
+).length;
+
+document.querySelector("#interventionsTerminees").textContent = interventionsTerminees;
+
+const incidentsPrioritaires = incidents.filter(incident =>
+    incident.priorite === "Haute" && incident.statut !== "Résolu"
+).length;
+
+document.querySelector("#incidentsPrioritaires").textContent = incidentsPrioritaires;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// Afficher les clients au chargement
+afficherClients();
+chargerClients();
+// Afficher les équipements au chargement
+afficherEquipements();
+// Afficher les incidents au chargement
+afficherIncidents();
+afficherInterventions();
+actualiserDashboard();

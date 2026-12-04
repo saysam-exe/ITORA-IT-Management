@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ITORA - Gestion informatique</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>ITORA</h1>
+        <p>Gestion du parc informatique</p>
+    </header>
+
+   
+<main>
+
+    <h2>Tableau de bord</h2>
+
+    <p>Bienvenue sur ITORA !</p>
+
+    <div class="dashboard-cards">
+
+    <div class="dashboard-card">
+        <h3>Clients</h3>
+        <p id="totalClients">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Équipements</h3>
+        <p id="totalEquipements">0</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Incidents</h3>
+        <p id="totalIncidents">0</p>
+    </div>
+
+    <div class="dashboard-card">
+    <h3>Incidents non résolus</h3>
+    <p id="incidentsNonResolus">0</p>
+</div>
+
+<div class="dashboard-card">
+    <h3>Incidents prioritaires</h3>
+    <p id="incidentsPrioritaires">0</p>
+</div>
+
+    <div class="dashboard-card">
+        <h3>Interventions</h3>
+        <p id="totalInterventions">0</p>
+    </div>
+
+    <div class="dashboard-card">
+    <h3>Interventions en attente</h3>
+    <p id="interventionsEnAttente">0</p>
+</div>
+
+<div class="dashboard-card">
+    <h3>Interventions terminées</h3>
+    <p id="interventionsTerminees">0</p>
+</div>
+
+</div>
+
+    <section class="dashboard">
+
+        <div class="card">
+            <h3>Matériel informatique</h3>
+            <p>12 équipements</p>
+        </div>
+
+        <div class="card">
+            <h3>Incidents</h3>
+            <p>3 incidents à traiter</p>
+        </div>
+
+        <div class="card">
+            <h3>Interventions</h3>
+            <p>5 interventions en cours</p>
+        </div>
+
+    </section>
+
+<section class="client-section">
+
+    <h2>Gestion des clients</h2>
+
+    <form id="clientForm">
+
+        <label for="clientType">Type de client</label>
+        <select id="clientType" required>
+            <option value="">Choisir un type</option>
+            <option value="Entreprise">Entreprise</option>
+            <option value="Particulier">Particulier</option>
+        </select>
+
+        <label for="clientName">Nom du client</label>
+        <input
+            type="text"
+            id="clientName"
+            placeholder="Nom du client"
+            required
+        >
+
+        <label for="clientPhone">Téléphone</label>
+        <input
+            type="tel"
+            id="clientPhone"
+            placeholder="Numéro de téléphone"
+        >
+
+        <label for="clientEmail">Email</label>
+        <input
+            type="email"
+            id="clientEmail"
+            placeholder="Adresse email"
+        >
+
+        <button type="submit">Ajouter le client</button>
+
+    </form>
+    
+    <input
+    type="text"
+    id="rechercheClient"
+    placeholder="Rechercher un client..."
+>
+
+<select id="filtreTypeClient">
+    <option value="Tous">Tous les clients</option>
+    <option value="Entreprise">Entreprises</option>
+    <option value="Particulier">Particuliers</option>
+</select>
+
+    <div id="clientList">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nom du client</th>
+                <th>Type</th>
+                <th>Téléphone</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="clientTable">
+        </tbody>
+    </table>
+
+</div>
+
+</section>
+
+
+<section class="equipment-section">
+
+    <h2>Gestion du matériel informatique</h2>
+    <input
+    type="text"
+    id="rechercheEquipement"
+    placeholder="Rechercher un équipement..."
+    >
+
+    <form id="equipmentForm">
+
+        <label for="equipmentName">Nom de l'équipement</label>
+        <input
+            type="text"
+            id="equipmentName"
+            placeholder="Ex : Ordinateur portable"
+            required
+        >
+
+        <label for="equipmentClient">Client propriétaire</label>
+        <select id="equipmentClient" required>
+            <option value="">Choisir un client</option>
+        </select>
+
+        <button type="submit">Ajouter l'équipement</button>
+
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nom de l'équipement</th>
+                <th>Client propriétaire</th>
+                 <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="equipmentTable"></tbody>
+    </table>
+
+</section>
+
+
+<section class="incident-section">
+
+    <h2>Gestion des incidents</h2>
+
+    <form id="incidentForm">
+
+        <label for="incidentClient">Client</label>
+        <select id="incidentClient" required>
+            <option value="">Choisir un client</option>
+        </select>
+
+        <label for="incidentEquipment">Équipement concerné</label>
+        <select id="incidentEquipment" required>
+            <option value="">Choisir un équipement</option>
+        </select>
+
+        <label for="incidentDescription">Description du problème</label>
+        <textarea
+            id="incidentDescription"
+            placeholder="Décrire le problème rencontré"
+            required
+        ></textarea>
+
+        <label for="incidentPriority">Priorité</label>
+<select id="incidentPriority" required>
+    <option value="">Choisir une priorité</option>
+    <option value="Haute">Haute</option>
+    <option value="Moyenne">Moyenne</option>
+    <option value="Basse">Basse</option>
+</select>
+
+        <button type="submit">Enregistrer l'incident</button>
+
+    </form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Client</th>
+            <th>Équipement</th>
+            <th>Description du problème</th>
+            <th>Priorité</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody id="incidentTable"></tbody>
+</table>
+
+
+</section>
+
+
+
+<section class="intervention-section">
+
+    <h2>Gestion des interventions</h2>
+
+    <form id="interventionForm">
+
+        <label for="interventionClient">Client</label>
+        <select id="interventionClient" required>
+            <option value="">Choisir un client</option>
+        </select>
+
+        <label for="interventionEquipment">Équipement concerné</label>
+        <select id="interventionEquipment" required>
+            <option value="">Choisir un équipement</option>
+        </select>
+
+        <label for="interventionDescription">Description de l'intervention</label>
+        <textarea
+            id="interventionDescription"
+            placeholder="Ex : Réinstallation de Windows"
+            required
+        ></textarea>
+
+        <label for="interventionDate">Date de l'intervention</label>
+        <input type="date" id="interventionDate" required>
+
+        <label for="interventionResult">Résultat</label>
+        <select id="interventionResult" required>
+            <option value="">Choisir un résultat</option>
+            <option value="Terminée">Terminée</option>
+            <option value="En cours">En cours</option>
+            <option value="À poursuivre">À poursuivre</option>
+        </select>
+
+        <button type="submit">Enregistrer l'intervention</button>
+
+    </form>
+
+    <h3>Historique des interventions</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Équipement</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Résultat</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="interventionTable"></tbody>
+    </table>
+
+</section>
+
+
+
+</main>
+
+
+</body>
+</html>
