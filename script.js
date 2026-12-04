@@ -3,13 +3,21 @@ const clientTable = document.querySelector("#clientTable");
 const rechercheClient = document.querySelector("#rechercheClient");
 const filtreTypeClient = document.querySelector("#filtreTypeClient");
 const equipmentClient = document.querySelector("#equipmentClient");
+const rechercheClientEquipement = document.querySelector("#rechercheClientEquipement");
+const resultatsClientsEquipement = document.querySelector("#resultatsClientsEquipement");
 const equipmentForm = document.querySelector("#equipmentForm");
 const rechercheEquipement = document.querySelector("#rechercheEquipement");
 const incidentForm = document.querySelector("#incidentForm");
 const incidentClient = document.querySelector("#incidentClient");
 const incidentEquipment = document.querySelector("#incidentEquipment");
 const incidentTable = document.querySelector("#incidentTable");
-
+// Fenêtre de modification ITORA
+const modalModification = document.querySelector("#modalModification");
+const modalTitre = document.querySelector("#modalTitre");
+const formulaireModification = document.querySelector("#formulaireModification");
+const champsModification = document.querySelector("#champsModification");
+const fermerModal = document.querySelector("#fermerModal");
+const annulerModification = document.querySelector("#annulerModification");
 // Gestion des interventions
 const interventionForm = document.getElementById("interventionForm");
 const interventionClient = document.getElementById("interventionClient");
@@ -23,24 +31,67 @@ let equipements = JSON.parse(localStorage.getItem("equipements")) || [];
 let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
 let interventions = JSON.parse(localStorage.getItem("interventions")) || [];
 
+// Ouvrir la fenêtre de modification
+function ouvrirModal(titre, champs) {
+    modalTitre.textContent = titre;
+    champsModification.innerHTML = champs;
+    modalModification.style.display = "flex";
+}
+
+// Fermer la fenêtre
+function fermerFenetreModal() {
+    modalModification.style.display = "none";
+    formulaireModification.reset();
+    champsModification.innerHTML = "";
+}
+
+// Boutons de fermeture
+fermerModal.addEventListener("click", fermerFenetreModal);
+annulerModification.addEventListener("click", fermerFenetreModal);
+
+// Recherche de clients pour les équipements
+function afficherResultatsClientsEquipement() {
+
+    const recherche = rechercheClientEquipement.value.toLowerCase().trim();
+
+    resultatsClientsEquipement.innerHTML = "";
+
+    const clientsFiltres = clients.filter(client =>
+        client.nom.toLowerCase().includes(recherche)
+    );
+
+    clientsFiltres.forEach(client => {
+
+        const option = document.createElement("div");
+
+        option.textContent = client.nom;
+        option.classList.add("resultat-client");
+
+        option.addEventListener("click", function() {
+
+            equipmentClient.value = client.nom;
+            rechercheClientEquipement.value = client.nom;
+            resultatsClientsEquipement.innerHTML = "";
+
+        });
+
+        resultatsClientsEquipement.appendChild(option);
+
+    });
+}
+
+// Quand on écrit dans la recherche
+rechercheClientEquipement.addEventListener("input", function() {
+    equipmentClient.value = "";
+    afficherResultatsClientsEquipement();
+});
+
+// Quand on clique dans le champ
+rechercheClientEquipement.addEventListener("focus", afficherResultatsClientsEquipement);
 
 // Fonction pour charger les clients dans la liste déroulante
 
 function chargerClients() {
-
-    // Liste des clients pour les équipements
-    equipmentClient.innerHTML = '<option value="">Choisir un client</option>';
-
-    clients.forEach(function(client) {
-
-        const option = document.createElement("option");
-
-        option.value = client.nom;
-        option.textContent = client.nom;
-
-        equipmentClient.appendChild(option);
-
-    });
 
     // Liste des clients pour les incidents
     incidentClient.innerHTML = '<option value="">Choisir un client</option>';
@@ -57,21 +108,20 @@ function chargerClients() {
     });
 
     // Liste des clients pour les interventions
-interventionClient.innerHTML = '<option value="">Choisir un client</option>';
+    interventionClient.innerHTML = '<option value="">Choisir un client</option>';
 
-clients.forEach(function(client) {
+    clients.forEach(function(client) {
 
-    const optionIntervention = document.createElement("option");
+        const optionIntervention = document.createElement("option");
 
-    optionIntervention.value = client.nom;
-    optionIntervention.textContent = client.nom;
+        optionIntervention.value = client.nom;
+        optionIntervention.textContent = client.nom;
 
-    interventionClient.appendChild(optionIntervention);
+        interventionClient.appendChild(optionIntervention);
 
-});
+    });
 
 }
-
 // Filtrer les équipements selon le client choisi pour une intervention
 
 interventionClient.addEventListener("change", function() {
@@ -150,13 +200,13 @@ function afficherEquipements() {
              <td>${equipement.nom}</td>
             <td>${equipement.client}</td>
             <td>
-                <button onclick="modifierEquipement(${index})">
+                <button class="btn-modifier" onclick="modifierEquipement(${index})">
                     Modifier
-                 </button>
+                </button>
 
-                 <button onclick="supprimerEquipement(${index})">
-                     Supprimer
-                 </button>
+                <button class="btn-supprimer" onclick="supprimerEquipement(${index})">
+                    Supprimer
+                </button>
              </td>
         `;
 
@@ -170,33 +220,90 @@ function modifierEquipement(index) {
 
     const equipement = equipements[index];
 
-    const nouveauNom = prompt(
-        "Modifier le nom de l'équipement :",
-        equipement.nom
-    );
+    ouvrirModal("Modifier un équipement", `
+        <label>Nom de l'équipement</label>
+        <input type="text" id="editNomEquipement" value="${equipement.nom}" required>
 
-    if (nouveauNom === null || nouveauNom.trim() === "") {
-        return;
+        <label>Client associé</label>
+        <input
+            type="text"
+            id="rechercheClientEditEquipement"
+            value="${equipement.client}"
+            placeholder="Rechercher un client..."
+            autocomplete="off"
+        >
+
+        <div id="resultatsClientEditEquipement"></div>
+
+        <input
+            type="hidden"
+            id="editClientEquipement"
+            value="${equipement.client}"
+            required
+        >
+    `);
+
+    const recherche = document.querySelector("#rechercheClientEditEquipement");
+    const resultats = document.querySelector("#resultatsClientEditEquipement");
+    const clientSelectionne = document.querySelector("#editClientEquipement");
+
+    function afficherClients() {
+
+        const texte = recherche.value.toLowerCase().trim();
+
+        resultats.innerHTML = "";
+
+        const clientsFiltres = clients.filter(client =>
+            client.nom.toLowerCase().includes(texte)
+        );
+
+        clientsFiltres.forEach(client => {
+
+            const option = document.createElement("div");
+
+            option.textContent = client.nom;
+            option.classList.add("resultat-client");
+
+            option.addEventListener("click", function() {
+
+                recherche.value = client.nom;
+                clientSelectionne.value = client.nom;
+                resultats.innerHTML = "";
+
+            });
+
+            resultats.appendChild(option);
+
+        });
     }
 
-    const nouveauClient = prompt(
-        "Modifier le client associé :",
-        equipement.client
-    );
+    recherche.addEventListener("input", function() {
+        clientSelectionne.value = "";
+        afficherClients();
+    });
 
-    if (nouveauClient === null || nouveauClient.trim() === "") {
-        return;
-    }
+    recherche.addEventListener("focus", afficherClients);
 
-    equipement.nom = nouveauNom;
-    equipement.client = nouveauClient;
+    formulaireModification.onsubmit = function(event) {
 
-    localStorage.setItem("equipements", JSON.stringify(equipements));
+        event.preventDefault();
 
-    afficherEquipements();
-    actualiserDashboard();
+        if (!clientSelectionne.value) {
+            alert("Veuillez sélectionner un client.");
+            return;
+        }
+
+        equipement.nom = document.querySelector("#editNomEquipement").value;
+        equipement.client = clientSelectionne.value;
+
+        localStorage.setItem("equipements", JSON.stringify(equipements));
+
+        afficherEquipements();
+        actualiserDashboard();
+
+        fermerFenetreModal();
+    };
 }
-
 // Afficher les incidents
 
 function afficherIncidents() {
@@ -215,13 +322,13 @@ function afficherIncidents() {
             <td>${incident.statut}</td>
 
             <td>
-                <button onclick="modifierIncident(${incidents.indexOf(incident)})">
+                <button class="btn-modifier" onclick="modifierIncident(${incidents.indexOf(incident)})">
                      Modifier
-                 </button>
+                </button>
 
-                 <button onclick="supprimerIncident(${incidents.indexOf(incident)})">
-                     Supprimer
-                 </button>
+                <button class="btn-supprimer" onclick="supprimerIncident(${incidents.indexOf(incident)})">
+                    Supprimer
+                </button>
             </td>
 
         `;
@@ -236,61 +343,64 @@ function modifierIncident(index) {
 
     const incident = incidents[index];
 
-    const nouveauClient = prompt(
-    "Modifier le client :",
-    incident.client
-);
+    ouvrirModal("Modifier un incident", `
+        <label>Client</label>
+        <select id="editClientIncident" required>
+            ${clients.map(client => `
+        <option value="${client.nom}" ${client.nom === incident.client ? "selected" : ""}>
+            ${client.nom}
+        </option>
+            `).join("")}
+        </select>
 
-if (nouveauClient === null || nouveauClient.trim() === "") {
-    return;
-}
+        <label>Équipement</label>
+        <select id="editEquipementIncident" required>
+            ${equipements
+                .filter(equipement => equipement.client === incident.client)
+                .map(equipement => `
+                    <option value="${equipement.nom}" ${equipement.nom === incident.equipement ? "selected" : ""}>
+                        ${equipement.nom}
+                    </option>
+                `).join("")}
+        </select>
+
+        <label>Description</label>
+        <input type="text" id="editDescriptionIncident" value="${incident.description}" required>
+
+        <label>Priorité</label>
+        <select id="editPrioriteIncident">
+            <option value="Haute" ${incident.priorite === "Haute" ? "selected" : ""}>Haute</option>
+            <option value="Moyenne" ${incident.priorite === "Moyenne" ? "selected" : ""}>Moyenne</option>
+            <option value="Basse" ${incident.priorite === "Basse" ? "selected" : ""}>Basse</option>
+        </select>
+
+        <label>Statut</label>
+        <select id="editStatutIncident">
+            <option value="En attente" ${incident.statut === "En attente" ? "selected" : ""}>En attente</option>
+            <option value="En cours" ${incident.statut === "En cours" ? "selected" : ""}>En cours</option>
+            <option value="Résolu" ${incident.statut === "Résolu" ? "selected" : ""}>Résolu</option>
+        </select>
+    `);
+
     
-    const nouvelEquipement = prompt(
-    "Modifier l'équipement :",
-    incident.equipement
-);
 
-if (nouvelEquipement === null || nouvelEquipement.trim() === "") {
-    return;
-}
+    formulaireModification.onsubmit = function(event) {
 
-    const nouvelleDescription = prompt(
-        "Modifier la description :",
-        incident.description
-    );
+        event.preventDefault();
 
-    if (nouvelleDescription === null || nouvelleDescription.trim() === "") {
-        return;
-    }
+        incident.client = document.querySelector("#editClientIncident").value;
+        incident.equipement = document.querySelector("#editEquipementIncident").value;
+        incident.description = document.querySelector("#editDescriptionIncident").value;
+        incident.priorite = document.querySelector("#editPrioriteIncident").value;
+        incident.statut = document.querySelector("#editStatutIncident").value;
 
-    const nouvellePriorite = prompt(
-        "Nouvelle priorité (Haute, Moyenne, Basse) :",
-        incident.priorite
-    );
+        localStorage.setItem("incidents", JSON.stringify(incidents));
 
-    if (nouvellePriorite === null) {
-        return;
-    }
+        afficherIncidents();
+        actualiserDashboard();
 
-    const nouveauStatut = prompt(
-        "Nouveau statut (En attente, En cours, Résolu) :",
-        incident.statut
-    );
-
-    if (nouveauStatut === null) {
-        return;
-    }
-
-    incident.description = nouvelleDescription;
-    incident.priorite = nouvellePriorite;
-    incident.statut = nouveauStatut;
-    incident.client = nouveauClient;
-    incident.equipement = nouvelEquipement;
-
-    localStorage.setItem("incidents", JSON.stringify(incidents));
-
-    afficherIncidents();
-    actualiserDashboard();
+        fermerFenetreModal();
+    };
 }
 
 // Fonction pour afficher les clients dans le tableau
@@ -308,11 +418,11 @@ function afficherClients() {
             <td>${client.telephone}</td>
             <td>${client.email}</td>
             <td>
-                <button onclick="modifierClient(${index})">
+               <button class="btn-modifier" onclick="modifierClient(${index})">
                     Modifier
                 </button>
 
-                <button onclick="supprimerClient(${index})">
+                <button class="btn-supprimer" onclick="supprimerClient(${index})">
                     Supprimer
                 </button>
             </td>
@@ -330,39 +440,38 @@ function modifierClient(index) {
 
     const client = clients[index];
 
-    const nouveauNom = prompt("Modifier le nom :", client.nom);
+    ouvrirModal("Modifier un client", `
+        <label>Nom du client</label>
+        <input type="text" id="editNom" value="${client.nom}" required>
 
-    if (nouveauNom === null || nouveauNom.trim() === "") {
-        return;
-    }
+        <label>Type de client</label>
+        <input type="text" id="editType" value="${client.type}" required>
 
-    const nouveauType = prompt("Modifier le type :", client.type);
+        <label>Téléphone</label>
+        <input type="text" id="editTelephone" value="${client.telephone}" required>
 
-    if (nouveauType === null || nouveauType.trim() === "") {
-        return;
-    }
+        <label>Email</label>
+        <input type="email" id="editEmail" value="${client.email}" required>
+    `);
 
-    const nouveauTelephone = prompt("Modifier le téléphone :", client.telephone);
+    formulaireModification.onsubmit = function(event) {
 
-    if (nouveauTelephone === null || nouveauTelephone.trim() === "") {
-        return;
-    }
+        event.preventDefault();
 
-    const nouvelEmail = prompt("Modifier l'email :", client.email);
+        client.nom = document.querySelector("#editNom").value;
+        client.type = document.querySelector("#editType").value;
+        client.telephone = document.querySelector("#editTelephone").value;
+        client.email = document.querySelector("#editEmail").value;
 
-    if (nouvelEmail === null || nouvelEmail.trim() === "") {
-        return;
-    }
+        localStorage.setItem("clients", JSON.stringify(clients));
 
-    client.nom = nouveauNom;
-    client.type = nouveauType;
-    client.telephone = nouveauTelephone;
-    client.email = nouvelEmail;
+        afficherClients();
+        chargerClients();
+        actualiserDashboard();
 
-    localStorage.setItem("clients", JSON.stringify(clients));
+        fermerFenetreModal();
 
-    afficherClients();
-    actualiserDashboard();
+    };
 }
 
 function filtrerClients() {
@@ -649,11 +758,12 @@ function afficherInterventions() {
     </td>
 
     <td>
-        <button onclick="supprimerIntervention(${index})">
-            Supprimer
-            <button onclick="modifierIntervention(${index})">
-              Modifier
+        <button class="btn-modifier" onclick="modifierIntervention(${index})">
+             Modifier
         </button>
+
+        <button class="btn-supprimer" onclick="supprimerIntervention(${index})">
+            Supprimer
         </button>
     </td>
     `;

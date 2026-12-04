@@ -1,110 +1,587 @@
 
-/* Couleurs et style général */
+/* ==================================
+   ITORA - SIDEBAR BLEU PÉTROLE
+================================== */
+
 body {
-    margin: 0;
+    background: #0B0F19;
+    color: #E8EDF5;
     font-family: Arial, sans-serif;
-    background: #10091D;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    padding: 28px 18px;
+    box-sizing: border-box;
+    background: #101725;
+    border-right: 1px solid #1D2938;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+}
+
+/* Logo */
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 32px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #287B91, #24516D);
+    color: white;
+    font-size: 27px;
+}
+
+.logo-text h1 {
+    margin: 0;
+    color: #F4F7FB;
+    font-size: 23px;
+    letter-spacing: 1.5px;
+}
+
+.logo-text span {
+    display: block;
+    margin-top: 4px;
+    color: #8190A5;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+}
+
+/* Titres des rubriques */
+.sidebar-heading {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    color: #718198;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.tools-heading {
+    margin-top: 28px;
+}
+
+/* Liens */
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 9px;
+    color: #A5B0C0;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.25s ease;
+}
+
+.sidebar-menu a span {
+    width: 22px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.sidebar-menu a:hover {
+    background: #1B2939;
+    color: #FFFFFF;
+}
+
+/* Élément sélectionné */
+.sidebar-menu a.active {
+    background: linear-gradient(90deg, #20546A, #28758A);
+    color: #FFFFFF;
+    border: 1px solid #347D91;
+    box-shadow: 0 4px 16px rgba(39, 117, 138, 0.18);
+}
+
+/* Profil */
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding: 16px 8px;
+    border-top: 1px solid #263244;
+}
+
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #24596A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-info strong {
+    color: #E8EDF5;
+    font-size: 12px;
+}
+
+.profile-info span {
+    color: #8290A4;
+    font-size: 10px;
+}
+
+.profile-arrow {
+    margin-left: auto;
+    color: #8290A4;
+}
+
+/* Déconnexion */
+.sidebar-logout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    color: #A5B0C0;
+    font-size: 12px;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.sidebar-logout:hover {
+    background: #1B2939;
     color: white;
 }
+/* Décaler le contenu à droite de la sidebar */
 
-/* En-tête */
-header {
-    background: linear-gradient(120deg, #21102F, #10091D);
-    padding: 30px;
-    text-align: center;
-    border-bottom: 1px solid #49234F;
-}
-
-/* Nom de l'application */
-header h1 {
-    margin: 0;
-    font-size: 36px;
-    background: linear-gradient(90deg, #E638A8, #FFAA27);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-}
-
-/* Sous-titre */
-header p {
-    color: #D8C9E4;
-}
-
-/* Contenu principal */
+header,
 main {
-    padding: 30px;
+    margin-left: 260px;
+}
+/* CONTENU PRINCIPAL ITORA */
+
+main {
+    padding: 35px;
+    color: #E8EDF5;
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
-/* Titres */
-main h2 {
-    color: #F04BAE;
+header {
+    padding: 25px 35px;
+    background: #101725;
+    border-bottom: 1px solid #1D2938;
 }
 
+header h1 {
+    color: #F4F7FB;
+    margin: 0;
+    font-size: 25px;
+}
 
+header p {
+    color: #8290A4;
+    margin-top: 6px;
+}
+/* CARTES DU TABLEAU DE BORD */
 
-/* Organisation des cartes */
-.dashboard {
+.dashboard-cards {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 20px;
-    margin-top: 30px;
+    margin: 30px 0;
 }
 
-/* Style des cartes */
-.card {
-    background: linear-gradient(145deg, #28143A, #180D26);
-    border: 1px solid #49234F;
-    border-radius: 15px;
+.dashboard-cards > div {
+    background: #141E2D;
+    border: 1px solid #26364A;
+    border-radius: 12px;
+    padding: 22px;
+    transition: 0.25s ease;
+}
+
+.dashboard-cards > div:hover {
+    border-color: #28758A;
+    transform: translateY(-3px);
+}
+/* TITRES ET CHIFFRES DES CARTES */
+
+.dashboard-cards h3 {
+    color: #8C9AAF;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.dashboard-cards p {
+    color: #F4F7FB;
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0;
+}
+/* TABLEAUX ITORA */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #141E2D;
+    border-radius: 12px;
+    overflow: hidden;
+    color: #E8EDF5;
+    margin-top: 20px;
+}
+
+thead {
+    background: #1B2939;
+}
+
+th {
+    color: #8FA3B8;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 16px;
+}
+
+td {
+    padding: 15px 16px;
+    border-top: 1px solid #26364A;
+    font-size: 13px;
+}
+
+tbody tr:hover {
+    background: #1B2939;
+}
+/* FORMULAIRES ITORA */
+
+input,
+select,
+textarea {
+    background: #101725;
+    color: #E8EDF5;
+    border: 1px solid #2A3A4F;
+    border-radius: 8px;
+    padding: 11px 13px;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #28758A;
+    box-shadow: 0 0 0 3px rgba(40, 117, 138, 0.15);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #718198;
+}
+/* BOUTONS ITORA */
+
+button {
+    background: rgba(255, 255, 255, 0.06);
+    color: #EAF2F8;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: 0.25s ease;
+}
+
+button:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.98);
+}/* SECTIONS ITORA */
+
+section {
+    background: #101725;
+    border: 1px solid #1D2938;
+    border-radius: 14px;
     padding: 25px;
-    transition: transform 0.3s ease;
+    margin-top: 30px;
+    margin-bottom: 25px;
 }
 
-/* Effet au passage de la souris */
-.card:hover {
-    transform: translateY(-5px);
-    border-color: #E638A8;
-}
-
-/* Titres des cartes */
-.card h3 {
-    color: #E638A8;
+section h2 {
+    color: #F4F7FB;
     font-size: 19px;
+    margin-bottom: 20px;
+}
+/* TITRE DU TABLEAU DE BORD */
+
+main > h2 {
+    color: #F4F7FB;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 8px;
 }
 
-/* Descriptions */
-.card p {
-    color: #D8C9E4;
-    font-size: 15px;
+main > p {
+    color: #8290A4;
+    font-size: 14px;
+    margin-top: 0;
+}
+/* ADAPTATION DES TABLEAUX */
+
+table {
+    min-width: 650px;
 }
 
+section {
+    overflow-x: auto;
+}
 
-
-/* Adaptation aux tablettes */
-@media (max-width: 900px) {
-    .dashboard {
+/* TABLETTES */
+@media (max-width: 1100px) {
+    .dashboard-cards {
         grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-/* Adaptation aux téléphones */
-@media (max-width: 600px) {
-    .dashboard {
-        grid-template-columns: 1fr;
     }
 
     main {
-        padding: 20px;
-    }
-
-    header h1 {
-        font-size: 28px;
+        padding: 25px;
     }
 }
 
-#rechercheClient {
+/* MOBILES */
+@media (max-width: 700px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    header,
+    main {
+        margin-left: 210px;
+    }
+
+    main {
+        padding: 15px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+}
+/* NOTIFICATIONS ITORA */
+
+.itora-notification {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 9999;
+    min-width: 280px;
+    max-width: 350px;
+    padding: 17px 20px;
+    background: #141E2D;
+    color: #E8EDF5;
+    border: 1px solid #28758A;
+    border-left: 4px solid #28758A;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    font-size: 14px;
+    animation: notificationEntree 0.3s ease;
+}
+
+.itora-notification.error {
+    border-color: #C94C59;
+    border-left-color: #C94C59;
+}
+
+.itora-notification.success {
+    border-color: #28758A;
+    border-left-color: #28758A;
+}
+
+@keyframes notificationEntree {
+    from {
+        opacity: 0;
+        transform: translateX(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+/* ===== FENÊTRE DE MODIFICATION ITORA ===== */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-contenu {
+    width: 100%;
+    max-width: 500px;
+    background: #111c2b;
+    border: 1px solid #263d50;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+/* Champs du formulaire de modification */
+
+#champsModification {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#champsModification label {
+    display: block;
+    color: #c4d2df;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+#champsModification input {
     display: block;
     width: 100%;
-    margin-top: 20px;
-    margin-bottom: 20px;
     box-sizing: border-box;
+    padding: 12px;
+    background: #19283a;
+    border: 1px solid #34495c;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.modal-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.modal-entete h2 {
+    color: #e8f1f8;
+    font-size: 21px;
+    margin: 0;
+}
+
+#fermerModal {
+    background: transparent;
+    border: none;
+    color: #9aafbf;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.modal-actions button {
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#annulerModification {
+    background: #1d2c3d;
+    color: #c4d2df;
+    border: 1px solid #34495c;
+}
+
+.modal-actions button[type="submit"] {
+    background: #167c83;
+    color: white;
+    border: none;
+}
+
+/* Recherche de clients - Équipements */
+#resultatsClientsEquipement {
+    position: relative;
+    z-index: 20;
+    background: #111c2b;
+    border: 1px solid #263d50;
+    border-radius: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.resultat-client {
+    padding: 10px 12px;
+    color: #e8f1f8;
+    cursor: pointer;
+}
+
+.resultat-client:hover {
+    background: #20505a;
+}
+
+button.btn-modifier {
+    background: rgba(91, 55, 98, 0.13);
+    color: #C5A9CB;
+    border: 1px solid rgba(112, 68, 119, 0.35);
+    backdrop-filter: blur(12px);
+    transition: 0.3s ease;
+}
+
+button.btn-modifier:hover {
+    background: rgba(91, 55, 98, 0.23);
+    border-color: rgba(152, 100, 165, 0.45);
+    box-shadow: 0 0 7px rgba(112, 68, 119, 0.12);
+}
+button.btn-supprimer {
+    background: rgba(139, 48, 58, 0.15);
+    color: #E58B95;
+    border: 1px solid rgba(139, 48, 58, 0.4);
+    backdrop-filter: blur(12px);
+}
+
+button.btn-supprimer:hover {
+    background: rgba(139, 48, 58, 0.28);
+}
+#equipmentForm button[type="submit"] {
+    background: rgba(40, 117, 138, 0.13);
+    color: #A0D5DF;
+    border: 1px solid rgba(52, 125, 145, 0.35);
+    backdrop-filter: blur(12px);
+    transition: 0.3s ease;
+}
+
+#equipmentForm button[type="submit"]:hover {
+    background: rgba(40, 117, 138, 0.23);
+    border-color: rgba(80, 160, 180, 0.45);
 }

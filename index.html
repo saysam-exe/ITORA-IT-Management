@@ -9,10 +9,96 @@
     <title>ITORA - Gestion informatique</title>
 
     <link rel="stylesheet" href="style.css">
+
     <script src="script.js" defer></script>
+    
 </head>
 
 <body>
+
+    
+<aside class="sidebar">
+
+    <!-- LOGO -->
+    <div class="sidebar-logo">
+        <div class="logo-icon">⬡</div>
+        <div class="logo-text">
+            <h1>ITORA</h1>
+            <span>IT MANAGEMENT</span>
+        </div>
+    </div>
+
+    <!-- MENU PRINCIPAL -->
+    <div class="sidebar-heading">MENU PRINCIPAL</div>
+
+    <nav class="sidebar-menu">
+
+        <a href="#dashboard" class="active">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="#clients">
+            <span>♙</span> Clients
+        </a>
+
+        <a href="#equipements">
+            <span>▣</span> Équipements
+        </a>
+
+        <a href="#incidents">
+            <span>⚠</span> Incidents
+        </a>
+
+        <a href="#interventions">
+            <span>⚒</span> Interventions
+        </a>
+
+        <a href="#techniciens">
+            <span>♟</span> Techniciens
+        </a>
+
+    </nav>
+
+    <!-- OUTILS -->
+    <div class="sidebar-heading tools-heading">OUTILS</div>
+
+    <nav class="sidebar-menu">
+
+        <a href="#chat">
+            <span>✉</span> Chat
+        </a>
+
+        <a href="#securite">
+            <span>⬡</span> Sécurité
+        </a>
+
+        <a href="#rapports">
+            <span>▤</span> Rapports
+        </a>
+
+        <a href="#parametres">
+            <span>⚙</span> Paramètres
+        </a>
+
+    </nav>
+
+    <!-- PROFIL ADMINISTRATEUR -->
+    <div class="sidebar-profile">
+        <div class="profile-avatar">SB</div>
+
+        <div class="profile-info">
+            <strong>Administrateur</strong>
+            <span>Espace ITORA</span>
+        </div>
+
+        <span class="profile-arrow">⌄</span>
+    </div>
+
+    <a href="#" class="sidebar-logout">
+        <span>⇥</span> Se déconnecter
+    </a>
+
+</aside>
 
     <header>
         <h1>ITORA</h1>
@@ -182,9 +268,17 @@
         >
 
         <label for="equipmentClient">Client propriétaire</label>
-        <select id="equipmentClient" required>
-            <option value="">Choisir un client</option>
-        </select>
+
+<input
+    type="text"
+    id="rechercheClientEquipement"
+    placeholder="Rechercher un client..."
+    autocomplete="off"
+>
+
+<div id="resultatsClientsEquipement"></div>
+
+<input type="hidden" id="equipmentClient" required>
 
         <button type="submit">Ajouter l'équipement</button>
 
@@ -320,7 +414,35 @@
 
 
 </main>
+<!-- FENÊTRE DE MODIFICATION ITORA -->
+<div id="modalModification" class="modal-overlay">
 
+    <div class="modal-contenu">
+
+        <div class="modal-entete">
+            <h2 id="modalTitre">Modifier un client</h2>
+            <button type="button" id="fermerModal">×</button>
+        </div>
+
+        <form id="formulaireModification">
+
+            <div id="champsModification"></div>
+
+            <div class="modal-actions">
+                <button type="button" id="annulerModification">
+                    Annuler
+                </button>
+
+                <button type="submit">
+                    Enregistrer
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
 
 </body>
 </html>
