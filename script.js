@@ -41,7 +41,7 @@ function chargerTechniciensIntervention() {
     selectTechnicien.innerHTML =
         '<option value="">Choisir un technicien</option>';
 
-    techniciens.forEach(function(technicien) {
+    techniciens.forEach(function (technicien) {
 
         if (technicien.statut === "Actif") {
 
@@ -68,7 +68,7 @@ function afficherNotification(message, type = "info") {
 
     container.appendChild(notification);
 
-    setTimeout(function() {
+    setTimeout(function () {
         notification.remove();
     }, 3500);
 }
@@ -95,7 +95,7 @@ function fermerFenetreModal() {
 }
 
 // Fermer la fenêtre en cliquant sur le fond
-modalModification.addEventListener("click", function(e) {
+modalModification.addEventListener("click", function (e) {
 
     if (e.target === modalModification) {
         fermerFenetreModal();
@@ -126,7 +126,7 @@ function afficherResultatsClientsEquipement() {
         option.textContent = client.nom;
         option.classList.add("resultat-client");
 
-        option.addEventListener("click", function() {
+        option.addEventListener("click", function () {
 
             equipmentClient.value = client.nom;
             rechercheClientEquipement.value = client.nom;
@@ -140,7 +140,7 @@ function afficherResultatsClientsEquipement() {
 }
 
 // Quand on écrit dans la recherche
-rechercheClientEquipement.addEventListener("input", function() {
+rechercheClientEquipement.addEventListener("input", function () {
     equipmentClient.value = "";
     afficherResultatsClientsEquipement();
 });
@@ -155,7 +155,7 @@ function chargerClients() {
     // Liste des clients pour les incidents
     incidentClient.innerHTML = '<option value="">Choisir un client</option>';
 
-    clients.forEach(function(client) {
+    clients.forEach(function (client) {
 
         const optionIncident = document.createElement("option");
 
@@ -169,7 +169,7 @@ function chargerClients() {
     // Liste des clients pour les interventions
     interventionClient.innerHTML = '<option value="">Choisir un client</option>';
 
-    clients.forEach(function(client) {
+    clients.forEach(function (client) {
 
         const optionIntervention = document.createElement("option");
 
@@ -183,14 +183,14 @@ function chargerClients() {
 }
 // Filtrer les équipements selon le client choisi pour une intervention
 
-interventionClient.addEventListener("change", function() {
+interventionClient.addEventListener("change", function () {
 
     const clientSelectionne = interventionClient.value;
 
     interventionEquipment.innerHTML =
         '<option value="">Choisir un équipement</option>';
 
-    equipements.forEach(function(equipement) {
+    equipements.forEach(function (equipement) {
 
         if (equipement.client === clientSelectionne) {
 
@@ -208,14 +208,14 @@ interventionClient.addEventListener("change", function() {
 });
 
 // Filtrer les équipements selon le client choisi
-incidentClient.addEventListener("change", function() {
+incidentClient.addEventListener("change", function () {
 
     const clientSelectionne = incidentClient.value;
 
     incidentEquipment.innerHTML =
         '<option value="">Choisir un équipement</option>';
 
-    equipements.forEach(function(equipement) {
+    equipements.forEach(function (equipement) {
 
         if (equipement.client === clientSelectionne) {
 
@@ -244,14 +244,14 @@ function afficherEquipements() {
 
     const recherche = rechercheEquipement.value.toLowerCase();
 
-    const equipementsFiltres = equipements.filter(function(equipement) {
+    const equipementsFiltres = equipements.filter(function (equipement) {
         return (
             equipement.nom.toLowerCase().includes(recherche) ||
             equipement.client.toLowerCase().includes(recherche)
         );
     });
 
-    equipementsFiltres.forEach(function(equipement) {
+    equipementsFiltres.forEach(function (equipement) {
 
         const index = equipements.indexOf(equipement);
 
@@ -333,7 +333,7 @@ function modifierEquipement(index) {
             option.textContent = client.nom;
             option.classList.add("resultat-client");
 
-            option.addEventListener("click", function() {
+            option.addEventListener("click", function () {
 
                 recherche.value = client.nom;
                 clientSelectionne.value = client.nom;
@@ -346,14 +346,14 @@ function modifierEquipement(index) {
         });
     }
 
-    recherche.addEventListener("input", function() {
+    recherche.addEventListener("input", function () {
         clientSelectionne.value = "";
         afficherClients();
     });
 
     recherche.addEventListener("focus", afficherClients);
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -382,7 +382,7 @@ function afficherIncidents() {
 
     incidentTable.innerHTML = "";
 
-    incidents.forEach(function(incident) {
+    incidents.forEach(function (incident) {
 
         const ligne = document.createElement("tr");
 
@@ -428,8 +428,8 @@ function modifierIncident(index) {
         <label>Équipement</label>
         <select id="editEquipementIncident" required>
             ${equipements
-                .filter(equipement => equipement.client === incident.client)
-                .map(equipement => `
+            .filter(equipement => equipement.client === incident.client)
+            .map(equipement => `
                     <option value="${equipement.nom}" ${equipement.nom === incident.equipement ? "selected" : ""}>
                         ${equipement.nom}
                     </option>
@@ -454,9 +454,9 @@ function modifierIncident(index) {
         </select>
     `);
 
-    
 
-    formulaireModification.onsubmit = function(event) {
+
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -482,7 +482,7 @@ function afficherClients() {
 
     clientTable.innerHTML = "";
 
-    clients.forEach(function(client, index) {
+    clients.forEach(function (client, index) {
 
         const ligne = document.createElement("tr");
 
@@ -528,7 +528,7 @@ function modifierClient(index) {
         <input type="email" id="editEmail" value="${client.email}" required>
     `);
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -557,7 +557,7 @@ function filtrerClients() {
 
     clientTable.innerHTML = "";
 
-    clients.forEach(function(client, index) {
+    clients.forEach(function (client, index) {
 
         const correspondRecherche = client.nom.toLowerCase().includes(recherche);
 
@@ -587,7 +587,7 @@ function filtrerClients() {
 
 }
 
-rechercheEquipement.addEventListener("input", function() {
+rechercheEquipement.addEventListener("input", function () {
     afficherEquipements();
 });
 
@@ -599,7 +599,7 @@ function supprimerClient(index) {
 
     const client = clients[index];
 
-    const possedeEquipements = equipements.some(function(equipement) {
+    const possedeEquipements = equipements.some(function (equipement) {
         return equipement.client.trim() === client.nom.trim();
     });
 
@@ -621,7 +621,7 @@ function supprimerClient(index) {
     boutonSupprimer.textContent = "Supprimer";
     boutonSupprimer.classList.add("btn-supprimer");
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -639,7 +639,7 @@ function supprimerClient(index) {
 
 
 // Ajouter un nouveau client
-clientForm.addEventListener("submit", function(event) {
+clientForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
@@ -649,11 +649,11 @@ clientForm.addEventListener("submit", function(event) {
     const email = document.querySelector("#clientEmail").value;
 
     const client = {
-    type: type,
-    nom: nom,
-    telephone: telephone,
-    email: email,
-    dateCreation: new Date().toISOString()
+        type: type,
+        nom: nom,
+        telephone: telephone,
+        email: email,
+        dateCreation: new Date().toISOString()
     };
 
     // Ajouter le client
@@ -677,7 +677,7 @@ clientForm.addEventListener("submit", function(event) {
 });
 
 // Ajouter un équipement
-equipmentForm.addEventListener("submit", function(event) {
+equipmentForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
@@ -685,10 +685,10 @@ equipmentForm.addEventListener("submit", function(event) {
     const client = equipmentClient.value;
 
     const equipement = {
-    nom: nom,
-    client: client,
-    statut: document.querySelector("#equipmentStatus").value,
-    dateCreation: new Date().toISOString()
+        nom: nom,
+        client: client,
+        statut: document.querySelector("#equipmentStatus").value,
+        dateCreation: new Date().toISOString()
     };
 
     equipements.push(equipement);
@@ -710,11 +710,11 @@ function supprimerEquipement(index) {
 
     const equipement = equipements[index];
 
-    const utiliseDansIncident = incidents.some(function(incident) {
+    const utiliseDansIncident = incidents.some(function (incident) {
         return incident.equipement === equipement.nom;
     });
 
-    const utiliseDansIntervention = interventions.some(function(intervention) {
+    const utiliseDansIntervention = interventions.some(function (intervention) {
         return intervention.equipement === equipement.nom;
     });
 
@@ -736,7 +736,7 @@ function supprimerEquipement(index) {
     boutonSupprimer.textContent = "Supprimer";
     boutonSupprimer.classList.add("btn-supprimer");
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -752,7 +752,7 @@ function supprimerEquipement(index) {
 }
 
 // Ajouter un incident
-incidentForm.addEventListener("submit", function(event) {
+incidentForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
@@ -760,13 +760,13 @@ incidentForm.addEventListener("submit", function(event) {
     const equipement = incidentEquipment.value;
     const description = document.querySelector("#incidentDescription").value;
 
-const incident = {
-    client: client,
-    equipement: equipement,
-    description: description,
-    priorite: incidentPriority.value,
-    statut: "En attente"
-};
+    const incident = {
+        client: client,
+        equipement: equipement,
+        description: description,
+        priorite: incidentPriority.value,
+        statut: "En attente"
+    };
 
     incidents.push(incident);
 
@@ -815,7 +815,7 @@ function supprimerIncident(index) {
     boutonSupprimer.textContent = "Supprimer";
     boutonSupprimer.classList.add("btn-supprimer");
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -835,19 +835,19 @@ function supprimerIncident(index) {
 // GESTION DES INTERVENTIONS
 // ENREGISTRER UNE INTERVENTION
 
-interventionForm.addEventListener("submit", function(event) {
+interventionForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
     const intervention = {
-    client: interventionClient.value,
-    equipement: interventionEquipment.value,
-    description: document.querySelector("#interventionDescription").value,
-    technicien: document.querySelector("#interventionTechnicien").value,
-    priorite: document.querySelector("#interventionPriorite").value,
-    dateLimite: document.querySelector("#interventionDateLimite").value,
-    resultat: interventionResult.value
-};
+        client: interventionClient.value,
+        equipement: interventionEquipment.value,
+        description: document.querySelector("#interventionDescription").value,
+        technicien: document.querySelector("#interventionTechnicien").value,
+        priorite: document.querySelector("#interventionPriorite").value,
+        dateLimite: document.querySelector("#interventionDateLimite").value,
+        resultat: interventionResult.value
+    };
 
     interventions.push(intervention);
 
@@ -878,15 +878,15 @@ function afficherInterventions() {
 
     // Trier les interventions par date limite
     const interventionsTriees = interventions
-        .map(function(intervention, index) {
+        .map(function (intervention, index) {
             return { intervention, index };
         })
-        .sort(function(a, b) {
+        .sort(function (a, b) {
             return new Date(a.intervention.dateLimite || "9999-12-31") -
-                   new Date(b.intervention.dateLimite || "9999-12-31");
+                new Date(b.intervention.dateLimite || "9999-12-31");
         });
 
-    interventionsTriees.forEach(function(element) {
+    interventionsTriees.forEach(function (element) {
 
         const intervention = element.intervention;
         const index = element.index;
@@ -900,8 +900,8 @@ function afficherInterventions() {
             <td>${intervention.technicien || ""}</td>
             <td>${intervention.priorite || ""}</td>
             <td>${intervention.dateLimite
-                 ? intervention.dateLimite.split("-").reverse().join("/")
-                 : ""}</td>
+                ? intervention.dateLimite.split("-").reverse().join("/")
+                : ""}</td>
 
             <td>${intervention.resultat}</td>
 
@@ -922,6 +922,8 @@ function afficherInterventions() {
 
 }
 
+let filtreMissionActuel = "Toutes";
+
 function afficherMissionsDashboard() {
 
     const missionsDashboard = document.querySelector("#missionsDashboard");
@@ -935,27 +937,55 @@ function afficherMissionsDashboard() {
         return;
     }
 
-    interventions
-    .slice()
-    .sort(function(a, b) {
-        return new Date(a.dateLimite || "9999-12-31") -
-               new Date(b.dateLimite || "9999-12-31");
-    })
-    .slice(0, 4)
-    .forEach(function(intervention) {
+    const interventionsFiltrees = interventions.filter(function (intervention) {
 
-        const mission = document.createElement("div");
-
-        mission.classList.add("mission-item");
-        if (intervention.priorite === "Basse") {
-            mission.classList.add("carte-basse");
-        } else if (intervention.priorite === "Moyenne") {
-            mission.classList.add("carte-moyenne");
-        } else if (intervention.priorite === "Urgente") {
-            mission.classList.add("carte-urgente");
+        if (filtreMissionActuel === "Toutes") {
+            return true;
         }
 
-        mission.innerHTML = `
+        if (filtreMissionActuel === "Urgente") {
+            return intervention.priorite === "Urgente";
+        }
+
+        if (filtreMissionActuel === "En cours") {
+            return intervention.resultat === "En cours";
+        }
+
+        if (filtreMissionActuel === "Terminée") {
+            return intervention.resultat === "Terminée";
+        }
+
+    });
+
+    interventionsFiltrees
+        .slice()
+        .sort(function (a, b) {
+            return new Date(a.dateLimite || "9999-12-31") -
+                new Date(b.dateLimite || "9999-12-31");
+        })
+        .slice(0, 4)
+        .forEach(function (intervention) {
+
+            const mission = document.createElement("div");
+
+            mission.classList.add("mission-item");
+
+            if (intervention.priorite === "Basse") {
+                mission.classList.add("carte-basse");
+            } else if (intervention.priorite === "Moyenne") {
+                mission.classList.add("carte-moyenne");
+            } else if (intervention.priorite === "Urgente") {
+                mission.classList.add("carte-urgente");
+            }
+
+            if (intervention.resultat === "Terminée") {
+                mission.classList.add("statut-terminee");
+            }
+
+            console.log("Statut :", intervention.resultat);
+            console.log("Classes :", mission.className);
+
+            mission.innerHTML = `
     <div class="mission-contenu">
 
         <div class="mission-informations">
@@ -969,11 +999,10 @@ function afficherMissionsDashboard() {
 
             <p>Date limite : ${intervention.dateLimite || "Non définie"}</p>
 
-            <span class="mission-statut ${
-                intervention.resultat === "Terminée" ? "statut-terminee" :
-                intervention.resultat === "En cours" ? "statut-en-cours" :
-                "statut-attente"
-            }">
+            <span class="mission-statut ${intervention.resultat === "Terminée" ? "statut-terminee" :
+                    intervention.resultat === "En cours" ? "statut-en-cours" :
+                        "statut-attente"
+                }">
                 ${intervention.resultat}
             </span>
         </div>
@@ -987,39 +1016,57 @@ function afficherMissionsDashboard() {
 
     </div>
 `;
-        const dateAujourdhui = new Date();
-dateAujourdhui.setHours(0, 0, 0, 0);
+            const dateAujourdhui = new Date();
+            dateAujourdhui.setHours(0, 0, 0, 0);
 
-const dateLimite = intervention.dateLimite
-    ? new Date(intervention.dateLimite + "T00:00:00")
-    : null;
+            const dateLimite = intervention.dateLimite
+                ? new Date(intervention.dateLimite + "T00:00:00")
+                : null;
 
-if (
-    dateLimite &&
-    dateLimite < dateAujourdhui &&
-    intervention.resultat !== "Terminée"
-) {
-    mission.classList.add("mission-en-retard");
+            if (
+                dateLimite &&
+                dateLimite < dateAujourdhui &&
+                intervention.resultat !== "Terminée"
+            ) {
+                mission.classList.add("mission-en-retard");
 
-    mission.innerHTML += `
+                mission.innerHTML += `
         <p class="mission-retard">⚠ Mission en retard</p>
     `;
+            }
+
+            missionsDashboard.appendChild(mission);
+            const zoneNote = mission.querySelector("textarea");
+
+            zoneNote.addEventListener("input", function () {
+
+                intervention.notes = zoneNote.value;
+
+                localStorage.setItem("interventions", JSON.stringify(interventions));
+
+            });
+
+        });
+
 }
 
-        missionsDashboard.appendChild(mission);
-        const zoneNote = mission.querySelector("textarea");
+document.querySelectorAll(".filtre-mission").forEach(function (bouton) {
 
-zoneNote.addEventListener("input", function() {
+    bouton.addEventListener("click", function () {
 
-    intervention.notes = zoneNote.value;
+        filtreMissionActuel = bouton.dataset.filtre;
 
-    localStorage.setItem("interventions", JSON.stringify(interventions));
+        document.querySelectorAll(".filtre-mission").forEach(function (item) {
+            item.classList.remove("active");
+        });
 
-});
+        bouton.classList.add("active");
+
+        afficherMissionsDashboard();
 
     });
 
-}
+});
 
 function modifierIntervention(index) {
 
@@ -1038,8 +1085,8 @@ function modifierIntervention(index) {
         <label>Équipement</label>
         <select id="editEquipementIntervention" required>
             ${equipements
-                .filter(equipement => equipement.client === intervention.client)
-                .map(equipement => `
+            .filter(equipement => equipement.client === intervention.client)
+            .map(equipement => `
                     <option value="${equipement.nom}" ${equipement.nom === intervention.equipement ? "selected" : ""}>
                         ${equipement.nom}
                     </option>
@@ -1052,15 +1099,15 @@ function modifierIntervention(index) {
         <label>Technicien</label>
         <select id="editTechnicienIntervention" required>
             ${techniciens
-                .filter(technicien => technicien.statut === "Actif")
-                .map(technicien => {
-                    const nomComplet = technicien.nom + " " + technicien.prenom;
-                    return `
+            .filter(technicien => technicien.statut === "Actif")
+            .map(technicien => {
+                const nomComplet = technicien.nom + " " + technicien.prenom;
+                return `
                         <option value="${nomComplet}" ${nomComplet === intervention.technicien ? "selected" : ""}>
                             ${nomComplet}
                         </option>
                     `;
-                }).join("")}
+            }).join("")}
         </select>
 
         <label>Priorité</label>
@@ -1081,17 +1128,17 @@ function modifierIntervention(index) {
         </select>
     `);
 
-    document.querySelector("#editClientIntervention").addEventListener("change", function() {
+    document.querySelector("#editClientIntervention").addEventListener("change", function () {
 
         const nouveauClient = this.value;
 
         const selectEquipement = document.querySelector("#editEquipementIntervention");
 
-        const equipementsFiltres = equipements.filter(function(equipement) {
+        const equipementsFiltres = equipements.filter(function (equipement) {
             return equipement.client === nouveauClient;
         });
 
-        selectEquipement.innerHTML = equipementsFiltres.map(function(equipement) {
+        selectEquipement.innerHTML = equipementsFiltres.map(function (equipement) {
             return `
                 <option value="${equipement.nom}">
                     ${equipement.nom}
@@ -1101,7 +1148,7 @@ function modifierIntervention(index) {
 
     });
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -1157,7 +1204,7 @@ function supprimerIntervention(index) {
     boutonSupprimer.textContent = "Supprimer";
     boutonSupprimer.classList.add("btn-supprimer");
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -1217,80 +1264,80 @@ function actualiserDashboard() {
     let pointsMaintenance = 0;
     let pointsDisponibles = 0;
 
-   // 1. État des équipements : 70 points
+    // 1. État des équipements : 70 points
 
-const equipementsEvalues = equipements.filter(equipement =>
-    ["En service", "En réparation", "Hors service"].includes(equipement.statut)
-);
-
-equipementsEvalues.forEach(equipement => {
-
-    if (equipement.statut === "En service") {
-        pointsEquipements += 70;
-    }
-
-    else if (equipement.statut === "En réparation") {
-        pointsEquipements += 35;
-    }
-
-});
-
-if (equipementsEvalues.length > 0) {
-
-    pointsEquipements = pointsEquipements / equipementsEvalues.length;
-    pointsDisponibles += 70;
-
-}
-
-
-// 2. Maintenance : 30 points
-
-const interventionsEvaluees = interventions.filter(intervention =>
-    ["En attente", "En cours", "Terminée"].includes(intervention.resultat)
-);
-
-interventionsEvaluees.forEach(intervention => {
-
-    if (intervention.resultat === "Terminée") {
-        pointsMaintenance += 30;
-    }
-
-    else if (intervention.resultat === "En cours") {
-        pointsMaintenance += 15;
-    }
-
-});
-
-if (interventionsEvaluees.length > 0) {
-
-    pointsMaintenance = pointsMaintenance / interventionsEvaluees.length;
-    pointsDisponibles += 30;
-
-}
-
-   // 3. Affichage du score
-
-const scoreTotal = Math.round(pointsEquipements + pointsMaintenance);
-
-const indicateurScore = document.querySelector("#itHealthScore");
-
-if (pointsDisponibles > 0) {
-
-    const scorePourcentage = Math.round(
-        (scoreTotal / pointsDisponibles) * 100
+    const equipementsEvalues = equipements.filter(equipement =>
+        ["En service", "En réparation", "Hors service"].includes(equipement.statut)
     );
 
-    indicateurScore.textContent = scorePourcentage + " / 100";
+    equipementsEvalues.forEach(equipement => {
 
-    indicateurScore.style.setProperty("--score", scorePourcentage);
+        if (equipement.statut === "En service") {
+            pointsEquipements += 70;
+        }
 
-} else {
+        else if (equipement.statut === "En réparation") {
+            pointsEquipements += 35;
+        }
 
-    indicateurScore.textContent = "--";
+    });
 
-    indicateurScore.style.setProperty("--score", 0);
+    if (equipementsEvalues.length > 0) {
 
-}
+        pointsEquipements = pointsEquipements / equipementsEvalues.length;
+        pointsDisponibles += 70;
+
+    }
+
+
+    // 2. Maintenance : 30 points
+
+    const interventionsEvaluees = interventions.filter(intervention =>
+        ["En attente", "En cours", "Terminée"].includes(intervention.resultat)
+    );
+
+    interventionsEvaluees.forEach(intervention => {
+
+        if (intervention.resultat === "Terminée") {
+            pointsMaintenance += 30;
+        }
+
+        else if (intervention.resultat === "En cours") {
+            pointsMaintenance += 15;
+        }
+
+    });
+
+    if (interventionsEvaluees.length > 0) {
+
+        pointsMaintenance = pointsMaintenance / interventionsEvaluees.length;
+        pointsDisponibles += 30;
+
+    }
+
+    // 3. Affichage du score
+
+    const scoreTotal = Math.round(pointsEquipements + pointsMaintenance);
+
+    const indicateurScore = document.querySelector("#itHealthScore");
+
+    if (pointsDisponibles > 0) {
+
+        const scorePourcentage = Math.round(
+            (scoreTotal / pointsDisponibles) * 100
+        );
+
+        indicateurScore.textContent = scorePourcentage + " / 100";
+
+        indicateurScore.style.setProperty("--score", scorePourcentage);
+
+    } else {
+
+        indicateurScore.textContent = "--";
+
+        indicateurScore.style.setProperty("--score", 0);
+
+    }
 
 }
 
@@ -1323,11 +1370,11 @@ function actualiserGraphiqueEvolution() {
     }
 
     const labels = mois.map(date =>
-         date.toLocaleDateString("fr-FR", {
-             month: "short",
-             year: "numeric"
-         })
-     );
+        date.toLocaleDateString("fr-FR", {
+            month: "short",
+            year: "numeric"
+        })
+    );
 
 
     const donneesClients = [12, 15, 18, 22, 27, 32];
@@ -1461,15 +1508,15 @@ const liensMenu = document.querySelectorAll(".sidebar-menu a");
 
 const pages = document.querySelectorAll(".page-section");
 
-liensMenu.forEach(function(lien) {
+liensMenu.forEach(function (lien) {
 
-    lien.addEventListener("click", function(e) {
+    lien.addEventListener("click", function (e) {
 
         e.preventDefault();
 
         const pageCible = lien.getAttribute("href").substring(1);
 
-        pages.forEach(function(page) {
+        pages.forEach(function (page) {
             page.classList.remove("active");
         });
 
@@ -1479,7 +1526,7 @@ liensMenu.forEach(function(lien) {
             page.classList.add("active");
         }
 
-        liensMenu.forEach(function(item) {
+        liensMenu.forEach(function (item) {
             item.classList.remove("active");
         });
 
@@ -1497,7 +1544,7 @@ const sidebarOverlay = document.getElementById("sidebarOverlay");
 
 // OUVRIR LE MENU
 
-menuToggle.addEventListener("click", function() {
+menuToggle.addEventListener("click", function () {
 
     sidebarMobile.classList.add("active");
     sidebarOverlay.classList.add("active");
@@ -1507,7 +1554,7 @@ menuToggle.addEventListener("click", function() {
 
 // FERMER EN CLIQUANT SUR LE FOND
 
-sidebarOverlay.addEventListener("click", function() {
+sidebarOverlay.addEventListener("click", function () {
 
     sidebarMobile.classList.remove("active");
     sidebarOverlay.classList.remove("active");
@@ -1517,9 +1564,9 @@ sidebarOverlay.addEventListener("click", function() {
 
 // FERMER APRÈS AVOIR CHOISI UNE PAGE
 
-liensMenu.forEach(function(lien) {
+liensMenu.forEach(function (lien) {
 
-    lien.addEventListener("click", function() {
+    lien.addEventListener("click", function () {
 
         sidebarMobile.classList.remove("active");
         sidebarOverlay.classList.remove("active");
@@ -1561,7 +1608,7 @@ function afficherTechniciens() {
 
     listeTechniciens.innerHTML = "";
 
-    techniciens.forEach(function(technicien) {
+    techniciens.forEach(function (technicien) {
 
         const index = techniciens.indexOf(technicien);
 
@@ -1622,7 +1669,7 @@ function modifierTechnicien(index) {
 
     `);
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -1662,7 +1709,7 @@ function supprimerTechnicien(index) {
     boutonEnregistrer.textContent = "Supprimer";
     boutonEnregistrer.classList.add("btn-supprimer");
 
-    formulaireModification.onsubmit = function(event) {
+    formulaireModification.onsubmit = function (event) {
 
         event.preventDefault();
 
@@ -1687,7 +1734,7 @@ function actualiserStatistiquesTechniciens() {
 
     document.querySelector("#totalTechniciens").textContent = techniciens.length;
 
-    const techniciensActifs = techniciens.filter(function(technicien) {
+    const techniciensActifs = techniciens.filter(function (technicien) {
         return technicien.statut === "Actif";
     }).length;
 
@@ -1703,14 +1750,14 @@ function actualiserStatistiquesInterventions() {
     document.querySelector("#totalInterventionsPage").textContent = interventions.length;
 
     // Interventions terminées
-    const interventionsTerminees = interventions.filter(function(intervention) {
+    const interventionsTerminees = interventions.filter(function (intervention) {
         return intervention.resultat === "Terminée";
     }).length;
 
     document.querySelector("#interventionsTerminees").textContent = interventionsTerminees;
 
     // Interventions en cours
-    const interventionsEnCours = interventions.filter(function(intervention) {
+    const interventionsEnCours = interventions.filter(function (intervention) {
         return intervention.resultat === "En cours";
     }).length;
 
@@ -1719,7 +1766,7 @@ function actualiserStatistiquesInterventions() {
 }
 // AJOUTER UN TECHNICIEN
 
-technicienForm.addEventListener("submit", function(event) {
+technicienForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
