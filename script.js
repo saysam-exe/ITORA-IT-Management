@@ -25,11 +25,53 @@ const interventionEquipment = document.getElementById("interventionEquipment");
 const interventionDate = document.getElementById("interventionDate");
 const interventionResult = document.getElementById("interventionResult");
 const interventionTable = document.getElementById("interventionTable");
+const listeTechniciens = document.querySelector("#listeTechniciens");
+const technicienForm = document.querySelector("#technicienForm");
 // Récupérer les clients enregistrés
 let clients = JSON.parse(localStorage.getItem("clients")) || [];
 let equipements = JSON.parse(localStorage.getItem("equipements")) || [];
 let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
 let interventions = JSON.parse(localStorage.getItem("interventions")) || [];
+let techniciens = JSON.parse(localStorage.getItem("techniciens")) || [];
+
+function chargerTechniciensIntervention() {
+
+    const selectTechnicien = document.querySelector("#interventionTechnicien");
+
+    selectTechnicien.innerHTML =
+        '<option value="">Choisir un technicien</option>';
+
+    techniciens.forEach(function(technicien) {
+
+        if (technicien.statut === "Actif") {
+
+            const option = document.createElement("option");
+
+            option.value = technicien.nom + " " + technicien.prenom;
+            option.textContent = technicien.nom + " " + technicien.prenom;
+
+            selectTechnicien.appendChild(option);
+        }
+
+    });
+
+}
+
+function afficherNotification(message, type = "info") {
+
+    const container = document.querySelector("#notificationContainer");
+
+    const notification = document.createElement("div");
+
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+
+    container.appendChild(notification);
+
+    setTimeout(function() {
+        notification.remove();
+    }, 3500);
+}
 
 // Ouvrir la fenêtre de modification
 function ouvrirModal(titre, champs) {
@@ -40,10 +82,27 @@ function ouvrirModal(titre, champs) {
 
 // Fermer la fenêtre
 function fermerFenetreModal() {
+
     modalModification.style.display = "none";
+
     formulaireModification.reset();
+
     champsModification.innerHTML = "";
+
+    formulaireModification.querySelector('button[type="submit"]').textContent = "Enregistrer";
+
+    formulaireModification.onsubmit = null;
 }
+
+// Fermer la fenêtre en cliquant sur le fond
+modalModification.addEventListener("click", function(e) {
+
+    if (e.target === modalModification) {
+        fermerFenetreModal();
+    }
+
+});
+
 
 // Boutons de fermeture
 fermerModal.addEventListener("click", fermerFenetreModal);
@@ -176,6 +235,7 @@ incidentClient.addEventListener("change", function() {
 
 
 
+
 function afficherEquipements() {
 
     const equipmentTable = document.querySelector("#equipmentTable");
@@ -185,20 +245,22 @@ function afficherEquipements() {
     const recherche = rechercheEquipement.value.toLowerCase();
 
     const equipementsFiltres = equipements.filter(function(equipement) {
-    return (
-        equipement.nom.toLowerCase().includes(recherche) ||
-        equipement.client.toLowerCase().includes(recherche)
-    );
+        return (
+            equipement.nom.toLowerCase().includes(recherche) ||
+            equipement.client.toLowerCase().includes(recherche)
+        );
     });
 
     equipementsFiltres.forEach(function(equipement) {
-    const index = equipements.indexOf(equipement);
+
+        const index = equipements.indexOf(equipement);
 
         const ligne = document.createElement("tr");
 
         ligne.innerHTML = `
-             <td>${equipement.nom}</td>
+            <td>${equipement.nom}</td>
             <td>${equipement.client}</td>
+            <td>${equipement.statut || "Non renseigné"}</td>
             <td>
                 <button class="btn-modifier" onclick="modifierEquipement(${index})">
                     Modifier
@@ -207,7 +269,7 @@ function afficherEquipements() {
                 <button class="btn-supprimer" onclick="supprimerEquipement(${index})">
                     Supprimer
                 </button>
-             </td>
+            </td>
         `;
 
         equipmentTable.appendChild(ligne);
@@ -241,6 +303,13 @@ function modifierEquipement(index) {
             value="${equipement.client}"
             required
         >
+        <label>État de l'équipement</label>
+
+        <select id="editStatutEquipement" required>
+            <option value="En service" ${equipement.statut === "En service" ? "selected" : ""}>En service</option>
+            <option value="En réparation" ${equipement.statut === "En réparation" ? "selected" : ""}>En réparation</option>
+            <option value="Hors service" ${equipement.statut === "Hors service" ? "selected" : ""}>Hors service</option>
+        </select>
     `);
 
     const recherche = document.querySelector("#rechercheClientEditEquipement");
@@ -295,8 +364,11 @@ function modifierEquipement(index) {
 
         equipement.nom = document.querySelector("#editNomEquipement").value;
         equipement.client = clientSelectionne.value;
+        equipement.statut = document.querySelector("#editStatutEquipement").value;
 
         localStorage.setItem("equipements", JSON.stringify(equipements));
+
+        afficherNotification("Équipement modifié avec succès.", "succes");
 
         afficherEquipements();
         actualiserDashboard();
@@ -396,6 +468,8 @@ function modifierIncident(index) {
 
         localStorage.setItem("incidents", JSON.stringify(incidents));
 
+        afficherNotification("Incident modifié avec succès.", "succes");
+
         afficherIncidents();
         actualiserDashboard();
 
@@ -465,6 +539,8 @@ function modifierClient(index) {
 
         localStorage.setItem("clients", JSON.stringify(clients));
 
+        afficherNotification("Client modifié avec succès.", "succes");
+
         afficherClients();
         chargerClients();
         actualiserDashboard();
@@ -518,6 +594,7 @@ rechercheEquipement.addEventListener("input", function() {
 rechercheClient.addEventListener("input", filtrerClients);
 
 filtreTypeClient.addEventListener("change", filtrerClients);
+
 function supprimerClient(index) {
 
     const client = clients[index];
@@ -527,13 +604,26 @@ function supprimerClient(index) {
     });
 
     if (possedeEquipements) {
-        alert("Impossible de supprimer ce client : il possède encore des équipements.");
+        afficherNotification("Impossible de supprimer ce client : il possède encore des équipements.", "erreur");
         return;
     }
 
-    const confirmation = confirm("Voulez-vous vraiment supprimer ce client ?");
+    ouvrirModal("Confirmer la suppression", `
+        <div class="message-suppression">
+            <p>Voulez-vous vraiment supprimer ce client ?</p>
+            <p><strong>Client :</strong> ${client.nom}</p>
+            <p>Cette action est définitive.</p>
+        </div>
+    `);
 
-    if (confirmation) {
+    const boutonSupprimer = formulaireModification.querySelector('button[type="submit"]');
+
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.classList.add("btn-supprimer");
+
+    formulaireModification.onsubmit = function(event) {
+
+        event.preventDefault();
 
         clients.splice(index, 1);
 
@@ -542,11 +632,10 @@ function supprimerClient(index) {
         afficherClients();
         chargerClients();
         actualiserDashboard();
-
-    }
-
+        afficherNotification("Client supprimé avec succès.", "succes");
+        fermerFenetreModal();
+    };
 }
-
 
 
 // Ajouter un nouveau client
@@ -560,10 +649,11 @@ clientForm.addEventListener("submit", function(event) {
     const email = document.querySelector("#clientEmail").value;
 
     const client = {
-        type: type,
-        nom: nom,
-        telephone: telephone,
-        email: email
+    type: type,
+    nom: nom,
+    telephone: telephone,
+    email: email,
+    dateCreation: new Date().toISOString()
     };
 
     // Ajouter le client
@@ -572,10 +662,12 @@ clientForm.addEventListener("submit", function(event) {
     // Enregistrer les clients
     localStorage.setItem("clients", JSON.stringify(clients));
 
+    afficherNotification("Client ajouté avec succès.", "succes");
     // Actualiser les affichages
     afficherClients();
     chargerClients();
     actualiserDashboard();
+    actualiserGraphiqueEvolution();
 
     // Vider le formulaire
     clientForm.reset();
@@ -593,16 +685,21 @@ equipmentForm.addEventListener("submit", function(event) {
     const client = equipmentClient.value;
 
     const equipement = {
-        nom: nom,
-        client: client
+    nom: nom,
+    client: client,
+    statut: document.querySelector("#equipmentStatus").value,
+    dateCreation: new Date().toISOString()
     };
 
     equipements.push(equipement);
 
     localStorage.setItem("equipements", JSON.stringify(equipements));
 
+    afficherNotification("Équipement ajouté avec succès.", "succes");
+
     afficherEquipements();
     actualiserDashboard();
+    actualiserGraphiqueEvolution();
 
     equipmentForm.reset();
 
@@ -622,13 +719,26 @@ function supprimerEquipement(index) {
     });
 
     if (utiliseDansIncident || utiliseDansIntervention) {
-        alert("Impossible de supprimer cet équipement : il est associé à un incident ou à une intervention.");
+        afficherNotification("Impossible de supprimer cet équipement : il est associé à un incident ou à une intervention.", "erreur");
         return;
     }
 
-    const confirmation = confirm("Voulez-vous vraiment supprimer cet équipement ?");
+    ouvrirModal("Confirmer la suppression", `
+        <div class="message-suppression">
+            <p>Voulez-vous vraiment supprimer cet équipement ?</p>
+            <p><strong>Équipement :</strong> ${equipement.nom}</p>
+            <p>Cette action est définitive.</p>
+        </div>
+    `);
 
-    if (confirmation) {
+    const boutonSupprimer = formulaireModification.querySelector('button[type="submit"]');
+
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.classList.add("btn-supprimer");
+
+    formulaireModification.onsubmit = function(event) {
+
+        event.preventDefault();
 
         equipements.splice(index, 1);
 
@@ -636,9 +746,9 @@ function supprimerEquipement(index) {
 
         afficherEquipements();
         actualiserDashboard();
-
-    }
-
+        afficherNotification("Équipement supprimé avec succès.", "succes");
+        fermerFenetreModal();
+    };
 }
 
 // Ajouter un incident
@@ -661,6 +771,8 @@ const incident = {
     incidents.push(incident);
 
     localStorage.setItem("incidents", JSON.stringify(incidents));
+
+    afficherNotification("Incident ajouté avec succès.", "succes");
 
     afficherIncidents();
     actualiserDashboard();
@@ -687,20 +799,38 @@ function modifierStatut(index, nouveauStatut) {
 
 function supprimerIncident(index) {
 
-    const confirmation = confirm("Voulez-vous vraiment supprimer cet incident ?");
+    const incident = incidents[index];
 
-    if (confirmation) {
+    ouvrirModal("Confirmer la suppression", `
+        <div class="message-suppression">
+            <p>Voulez-vous vraiment supprimer cet incident ?</p>
+            <p><strong>Client :</strong> ${incident.client}</p>
+            <p><strong>Équipement :</strong> ${incident.equipement}</p>
+            <p>Cette action est définitive.</p>
+        </div>
+    `);
+
+    const boutonSupprimer = formulaireModification.querySelector('button[type="submit"]');
+
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.classList.add("btn-supprimer");
+
+    formulaireModification.onsubmit = function(event) {
+
+        event.preventDefault();
 
         incidents.splice(index, 1);
+
+        afficherNotification("Incident supprimé avec succès.", "succes");
 
         localStorage.setItem("incidents", JSON.stringify(incidents));
 
         afficherIncidents();
+        actualiserDashboard();
 
-    }
-
+        fermerFenetreModal();
+    };
 }
-
 
 // GESTION DES INTERVENTIONS
 // ENREGISTRER UNE INTERVENTION
@@ -710,18 +840,24 @@ interventionForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
     const intervention = {
-        client: interventionClient.value,
-        equipement: interventionEquipment.value,
-        description: document.querySelector("#interventionDescription").value,
-        date: interventionDate.value,
-        resultat: interventionResult.value
-    };
+    client: interventionClient.value,
+    equipement: interventionEquipment.value,
+    description: document.querySelector("#interventionDescription").value,
+    technicien: document.querySelector("#interventionTechnicien").value,
+    priorite: document.querySelector("#interventionPriorite").value,
+    dateLimite: document.querySelector("#interventionDateLimite").value,
+    resultat: interventionResult.value
+};
 
     interventions.push(intervention);
 
     localStorage.setItem("interventions", JSON.stringify(interventions));
 
+    afficherNotification("Intervention ajoutée avec succès.", "succes");
+
     afficherInterventions();
+    afficherMissionsDashboard();
+    actualiserStatistiquesInterventions();
     actualiserDashboard();
 
     console.log("Intervention enregistrée :", intervention);
@@ -735,40 +871,151 @@ interventionForm.addEventListener("submit", function(event) {
 
 // Afficher les interventions
 
+
 function afficherInterventions() {
 
     interventionTable.innerHTML = "";
 
-    interventions.forEach(function(intervention, index) {
+    // Trier les interventions par date limite
+    const interventionsTriees = interventions
+        .map(function(intervention, index) {
+            return { intervention, index };
+        })
+        .sort(function(a, b) {
+            return new Date(a.intervention.dateLimite || "9999-12-31") -
+                   new Date(b.intervention.dateLimite || "9999-12-31");
+        });
+
+    interventionsTriees.forEach(function(element) {
+
+        const intervention = element.intervention;
+        const index = element.index;
 
         const ligne = document.createElement("tr");
 
         ligne.innerHTML = `
-    <td>${intervention.client}</td>
-    <td>${intervention.equipement}</td>
-    <td>${intervention.description}</td>
-    <td>${intervention.date}</td>
+            <td>${intervention.client}</td>
+            <td>${intervention.equipement}</td>
+            <td>${intervention.description}</td>
+            <td>${intervention.technicien || ""}</td>
+            <td>${intervention.priorite || ""}</td>
+            <td>${intervention.dateLimite
+                 ? intervention.dateLimite.split("-").reverse().join("/")
+                 : ""}</td>
 
-    <td>
-        <select onchange="modifierResultatIntervention(${index}, this.value)">
-            <option value="En attente" ${intervention.resultat === "En attente" ? "selected" : ""}>En attente</option>
-            <option value="En cours" ${intervention.resultat === "En cours" ? "selected" : ""}>En cours</option>
-            <option value="Terminée" ${intervention.resultat === "Terminée" ? "selected" : ""}>Terminée</option>
-        </select>
-    </td>
+            <td>${intervention.resultat}</td>
 
-    <td>
-        <button class="btn-modifier" onclick="modifierIntervention(${index})">
-             Modifier
-        </button>
+            <td>
+                <button class="btn-modifier" onclick="modifierIntervention(${index})">
+                    Modifier
+                </button>
 
-        <button class="btn-supprimer" onclick="supprimerIntervention(${index})">
-            Supprimer
-        </button>
-    </td>
-    `;
+                <button class="btn-supprimer" onclick="supprimerIntervention(${index})">
+                    Supprimer
+                </button>
+            </td>
+        `;
 
         interventionTable.appendChild(ligne);
+
+    });
+
+}
+
+function afficherMissionsDashboard() {
+
+    const missionsDashboard = document.querySelector("#missionsDashboard");
+
+    missionsDashboard.innerHTML = "";
+
+    if (interventions.length === 0) {
+        missionsDashboard.innerHTML = `
+            <p class="missions-empty">Aucune mission pour le moment.</p>
+        `;
+        return;
+    }
+
+    interventions
+    .slice()
+    .sort(function(a, b) {
+        return new Date(a.dateLimite || "9999-12-31") -
+               new Date(b.dateLimite || "9999-12-31");
+    })
+    .slice(0, 4)
+    .forEach(function(intervention) {
+
+        const mission = document.createElement("div");
+
+        mission.classList.add("mission-item");
+        if (intervention.priorite === "Basse") {
+            mission.classList.add("carte-basse");
+        } else if (intervention.priorite === "Moyenne") {
+            mission.classList.add("carte-moyenne");
+        } else if (intervention.priorite === "Urgente") {
+            mission.classList.add("carte-urgente");
+        }
+
+        mission.innerHTML = `
+    <div class="mission-contenu">
+
+        <div class="mission-informations">
+            <h4>${intervention.description}</h4>
+            <p>Client : ${intervention.client}</p>
+            <p>Technicien : ${intervention.technicien || "Non assigné"}</p>
+
+            <span class="mission-priorite ${intervention.priorite === "Urgente" ? "priorite-urgente" : intervention.priorite === "Moyenne" ? "priorite-moyenne" : "priorite-basse"}">
+                ${intervention.priorite || "Non définie"}
+            </span>
+
+            <p>Date limite : ${intervention.dateLimite || "Non définie"}</p>
+
+            <span class="mission-statut ${
+                intervention.resultat === "Terminée" ? "statut-terminee" :
+                intervention.resultat === "En cours" ? "statut-en-cours" :
+                "statut-attente"
+            }">
+                ${intervention.resultat}
+            </span>
+        </div>
+
+        <div class="mission-notes">
+            <h4>Notes</h4>
+            <textarea
+                placeholder="Écrire une note..."
+            >${intervention.notes || ""}</textarea>
+        </div>
+
+    </div>
+`;
+        const dateAujourdhui = new Date();
+dateAujourdhui.setHours(0, 0, 0, 0);
+
+const dateLimite = intervention.dateLimite
+    ? new Date(intervention.dateLimite + "T00:00:00")
+    : null;
+
+if (
+    dateLimite &&
+    dateLimite < dateAujourdhui &&
+    intervention.resultat !== "Terminée"
+) {
+    mission.classList.add("mission-en-retard");
+
+    mission.innerHTML += `
+        <p class="mission-retard">⚠ Mission en retard</p>
+    `;
+}
+
+        missionsDashboard.appendChild(mission);
+        const zoneNote = mission.querySelector("textarea");
+
+zoneNote.addEventListener("input", function() {
+
+    intervention.notes = zoneNote.value;
+
+    localStorage.setItem("interventions", JSON.stringify(interventions));
+
+});
 
     });
 
@@ -778,61 +1025,107 @@ function modifierIntervention(index) {
 
     const intervention = interventions[index];
 
-    const nouveauClient = prompt(
-        "Modifier le client :",
-        intervention.client
-    );
+    ouvrirModal("Modifier une intervention", `
+        <label>Client</label>
+        <select id="editClientIntervention" required>
+            ${clients.map(client => `
+                <option value="${client.nom}" ${client.nom === intervention.client ? "selected" : ""}>
+                    ${client.nom}
+                </option>
+            `).join("")}
+        </select>
 
-    if (nouveauClient === null || nouveauClient.trim() === "") {
-        return;
-    }
+        <label>Équipement</label>
+        <select id="editEquipementIntervention" required>
+            ${equipements
+                .filter(equipement => equipement.client === intervention.client)
+                .map(equipement => `
+                    <option value="${equipement.nom}" ${equipement.nom === intervention.equipement ? "selected" : ""}>
+                        ${equipement.nom}
+                    </option>
+                `).join("")}
+        </select>
 
-    const nouvelEquipement = prompt(
-        "Modifier l'équipement :",
-        intervention.equipement
-    );
+        <label>Description</label>
+        <input type="text" id="editDescriptionIntervention" value="${intervention.description}" required>
 
-    if (nouvelEquipement === null || nouvelEquipement.trim() === "") {
-        return;
-    }
+        <label>Technicien</label>
+        <select id="editTechnicienIntervention" required>
+            ${techniciens
+                .filter(technicien => technicien.statut === "Actif")
+                .map(technicien => {
+                    const nomComplet = technicien.nom + " " + technicien.prenom;
+                    return `
+                        <option value="${nomComplet}" ${nomComplet === intervention.technicien ? "selected" : ""}>
+                            ${nomComplet}
+                        </option>
+                    `;
+                }).join("")}
+        </select>
 
-    const nouvelleDescription = prompt(
-        "Modifier la description :",
-        intervention.description
-    );
+        <label>Priorité</label>
+        <select id="editPrioriteIntervention" required>
+            <option value="Basse" ${intervention.priorite === "Basse" ? "selected" : ""}>Basse</option>
+            <option value="Moyenne" ${intervention.priorite === "Moyenne" ? "selected" : ""}>Moyenne</option>
+            <option value="Urgente" ${intervention.priorite === "Urgente" ? "selected" : ""}>Urgente</option>
+        </select>
 
-    if (nouvelleDescription === null || nouvelleDescription.trim() === "") {
-        return;
-    }
+        <label>Date limite</label>
+        <input type="date" id="editDateLimiteIntervention" value="${intervention.dateLimite || intervention.date || ""}" required>
 
-    const nouvelleDate = prompt(
-        "Modifier la date :",
-        intervention.date
-    );
+        <label>Résultat</label>
+        <select id="editResultatIntervention" required>
+            <option value="En attente" ${intervention.resultat === "En attente" ? "selected" : ""}>En attente</option>
+            <option value="En cours" ${intervention.resultat === "En cours" ? "selected" : ""}>En cours</option>
+            <option value="Terminée" ${intervention.resultat === "Terminée" ? "selected" : ""}>Terminée</option>
+        </select>
+    `);
 
-    if (nouvelleDate === null || nouvelleDate.trim() === "") {
-        return;
-    }
+    document.querySelector("#editClientIntervention").addEventListener("change", function() {
 
-    const nouveauResultat = prompt(
-        "Nouveau résultat (En attente, En cours, Terminée) :",
-        intervention.resultat
-    );
+        const nouveauClient = this.value;
 
-    if (nouveauResultat === null || nouveauResultat.trim() === "") {
-        return;
-    }
+        const selectEquipement = document.querySelector("#editEquipementIntervention");
 
-    intervention.client = nouveauClient;
-    intervention.equipement = nouvelEquipement;
-    intervention.description = nouvelleDescription;
-    intervention.date = nouvelleDate;
-    intervention.resultat = nouveauResultat;
+        const equipementsFiltres = equipements.filter(function(equipement) {
+            return equipement.client === nouveauClient;
+        });
 
-    localStorage.setItem("interventions", JSON.stringify(interventions));
+        selectEquipement.innerHTML = equipementsFiltres.map(function(equipement) {
+            return `
+                <option value="${equipement.nom}">
+                    ${equipement.nom}
+                </option>
+            `;
+        }).join("");
 
-    afficherInterventions();
-    actualiserDashboard();
+    });
+
+    formulaireModification.onsubmit = function(event) {
+
+        event.preventDefault();
+
+        intervention.client = document.querySelector("#editClientIntervention").value;
+        intervention.equipement = document.querySelector("#editEquipementIntervention").value;
+        intervention.description = document.querySelector("#editDescriptionIntervention").value;
+        intervention.technicien = document.querySelector("#editTechnicienIntervention").value;
+        intervention.priorite = document.querySelector("#editPrioriteIntervention").value;
+        intervention.dateLimite = document.querySelector("#editDateLimiteIntervention").value;
+        intervention.resultat = document.querySelector("#editResultatIntervention").value;
+
+        delete intervention.date;
+
+        localStorage.setItem("interventions", JSON.stringify(interventions));
+
+        afficherNotification("Intervention modifiée avec succès.", "succes");
+
+        afficherInterventions();
+        afficherMissionsDashboard();
+        actualiserStatistiquesInterventions();
+        actualiserDashboard();
+
+        fermerFenetreModal();
+    };
 }
 
 function modifierResultatIntervention(index, nouveauResultat) {
@@ -848,20 +1141,41 @@ function modifierResultatIntervention(index, nouveauResultat) {
 
 function supprimerIntervention(index) {
 
-    const confirmation = confirm("Voulez-vous vraiment supprimer cette intervention ?");
+    const intervention = interventions[index];
 
-    if (confirmation) {
+    ouvrirModal("Confirmer la suppression", `
+        <div class="message-suppression">
+            <p>Voulez-vous vraiment supprimer cette intervention ?</p>
+            <p><strong>Client :</strong> ${intervention.client}</p>
+            <p><strong>Équipement :</strong> ${intervention.equipement}</p>
+            <p>Cette action est définitive.</p>
+        </div>
+    `);
+
+    const boutonSupprimer = formulaireModification.querySelector('button[type="submit"]');
+
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.classList.add("btn-supprimer");
+
+    formulaireModification.onsubmit = function(event) {
+
+        event.preventDefault();
 
         interventions.splice(index, 1);
+
+        afficherNotification("Intervention supprimée avec succès.", "succes");
 
         localStorage.setItem("interventions", JSON.stringify(interventions));
 
         afficherInterventions();
+        afficherMissionsDashboard();
+        actualiserStatistiquesInterventions();
         actualiserDashboard();
 
-    }
-
+        fermerFenetreModal();
+    };
 }
+
 
 function actualiserDashboard() {
 
@@ -869,46 +1183,262 @@ function actualiserDashboard() {
 
     document.querySelector("#totalEquipements").textContent = equipements.length;
 
-    document.querySelector("#totalIncidents").textContent = incidents.length;
+    const incidentsOuverts = incidents.filter(incident =>
+        incident.statut !== "Résolu"
+    ).length;
+
+    document.querySelector("#totalIncidents").textContent = incidentsOuverts;
 
     document.querySelector("#totalInterventions").textContent = interventions.length;
-    
-    const incidentsNonResolus = incidents.filter(incident =>
-    incident.statut !== "Résolu"
-).length;
 
-document.querySelector("#incidentsNonResolus").textContent = incidentsNonResolus;
+    // État des équipements
 
-const interventionsEnAttente = interventions.filter(intervention =>
-    intervention.resultat === "En attente"
-).length;
+    const equipementsEnService = equipements.filter(equipement =>
+        equipement.statut === "En service"
+    ).length;
 
-document.querySelector("#interventionsEnAttente").textContent = interventionsEnAttente;
+    const equipementsEnReparation = equipements.filter(equipement =>
+        equipement.statut === "En réparation"
+    ).length;
 
-const interventionsTerminees = interventions.filter(intervention =>
-    intervention.resultat === "Terminée"
-).length;
+    const equipementsHorsService = equipements.filter(equipement =>
+        equipement.statut === "Hors service"
+    ).length;
 
-document.querySelector("#interventionsTerminees").textContent = interventionsTerminees;
+    document.querySelector("#totalTickets").textContent = incidents.length;
+    document.querySelector("#equipementsEnReparation").textContent = equipementsEnReparation;
 
-const incidentsPrioritaires = incidents.filter(incident =>
-    incident.priorite === "Haute" && incident.statut !== "Résolu"
-).length;
+    document.querySelector("#totalTechniciensPage").textContent = techniciens.length;
 
-document.querySelector("#incidentsPrioritaires").textContent = incidentsPrioritaires;
+
+    // CALCUL AUTOMATIQUE DU IT HEALTH SCORE
+
+    let pointsEquipements = 0;
+    let pointsMaintenance = 0;
+    let pointsDisponibles = 0;
+
+   // 1. État des équipements : 70 points
+
+const equipementsEvalues = equipements.filter(equipement =>
+    ["En service", "En réparation", "Hors service"].includes(equipement.statut)
+);
+
+equipementsEvalues.forEach(equipement => {
+
+    if (equipement.statut === "En service") {
+        pointsEquipements += 70;
+    }
+
+    else if (equipement.statut === "En réparation") {
+        pointsEquipements += 35;
+    }
+
+});
+
+if (equipementsEvalues.length > 0) {
+
+    pointsEquipements = pointsEquipements / equipementsEvalues.length;
+    pointsDisponibles += 70;
 
 }
 
 
+// 2. Maintenance : 30 points
+
+const interventionsEvaluees = interventions.filter(intervention =>
+    ["En attente", "En cours", "Terminée"].includes(intervention.resultat)
+);
+
+interventionsEvaluees.forEach(intervention => {
+
+    if (intervention.resultat === "Terminée") {
+        pointsMaintenance += 30;
+    }
+
+    else if (intervention.resultat === "En cours") {
+        pointsMaintenance += 15;
+    }
+
+});
+
+if (interventionsEvaluees.length > 0) {
+
+    pointsMaintenance = pointsMaintenance / interventionsEvaluees.length;
+    pointsDisponibles += 30;
+
+}
+
+   // 3. Affichage du score
+
+const scoreTotal = Math.round(pointsEquipements + pointsMaintenance);
+
+const indicateurScore = document.querySelector("#itHealthScore");
+
+if (pointsDisponibles > 0) {
+
+    const scorePourcentage = Math.round(
+        (scoreTotal / pointsDisponibles) * 100
+    );
+
+    indicateurScore.textContent = scorePourcentage + " / 100";
+
+    indicateurScore.style.setProperty("--score", scorePourcentage);
+
+} else {
+
+    indicateurScore.textContent = "--";
+
+    indicateurScore.style.setProperty("--score", 0);
+
+}
+
+}
+
+// =====================================
+// ITORA - EVOLUTION DU PARC INFORMATIQUE
+// =====================================
+
+let graphiqueEvolution = null;
+
+function actualiserGraphiqueEvolution() {
+
+    const canvas = document.querySelector("#evolutionChart");
+
+    if (!canvas) return;
+
+    // Les 6 derniers mois
+    const maintenant = new Date();
+    const mois = [];
+
+    for (let i = 5; i >= 0; i--) {
+
+        const date = new Date(
+            maintenant.getFullYear(),
+            maintenant.getMonth() - i,
+            1
+        );
+
+        mois.push(date);
+
+    }
+
+    const labels = mois.map(date =>
+         date.toLocaleDateString("fr-FR", {
+             month: "short",
+             year: "numeric"
+         })
+     );
 
 
+    const donneesClients = [12, 15, 18, 22, 27, 32];
+    // Calcul du nombre cumulé de clients
+    //calcule automatique
+    // const donneesClients = mois.map(date => {
 
+    //     const finDuMois = new Date(
+    //         date.getFullYear(),
+    //         date.getMonth() + 1,
+    //         0, 23, 59, 59, 999
+    //     );
 
+    //     return clients.filter(client =>
+    //         client.dateCreation &&
+    //         new Date(client.dateCreation) <= finDuMois
+    //     ).length;
 
+    // });
 
+    // Calcul du nombre cumulé d'équipements
+    //calcul automatique
+    // const donneesEquipements = mois.map(date => {
 
+    //     const finDuMois = new Date(
+    //         date.getFullYear(),
+    //         date.getMonth() + 1,
+    //         0, 23, 59, 59, 999
+    //     );
 
+    //     return equipements.filter(equipement =>
+    //         equipement.dateCreation &&
+    //         new Date(equipement.dateCreation) <= finDuMois
+    //     ).length;
 
+    // });
+    const donneesEquipements = [28, 35, 42, 51, 63, 78];
+
+    // Éviter de créer plusieurs graphiques
+    if (graphiqueEvolution) {
+        graphiqueEvolution.destroy();
+    }
+
+    graphiqueEvolution = new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [
+
+                {
+                    label: "Clients",
+                    data: donneesClients,
+                    borderColor: "#00AAFF",
+                    backgroundColor: "rgba(0, 170, 255, 0.12)",
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                },
+
+                {
+                    label: "Équipements",
+                    data: donneesEquipements,
+                    borderColor: "#FF4696",
+                    backgroundColor: "rgba(255, 70, 150, 0.10)",
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }
+
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#A9C9F5"
+                    },
+                    grid: {
+                        color: "rgba(150, 170, 210, 0.08)"
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        color: "#A9C9F5"
+                    },
+                    grid: {
+                        color: "rgba(150, 170, 210, 0.12)"
+                    }
+                }
+            }
+        }
+
+    });
+
+}
 
 // Afficher les clients au chargement
 afficherClients();
@@ -918,4 +1448,299 @@ afficherEquipements();
 // Afficher les incidents au chargement
 afficherIncidents();
 afficherInterventions();
+afficherMissionsDashboard();
+actualiserStatistiquesInterventions()
+afficherTechniciens();
+chargerTechniciensIntervention();
+actualiserStatistiquesTechniciens();
 actualiserDashboard();
+actualiserGraphiqueEvolution();
+// NAVIGATION ENTRE LES PAGES ITORA
+
+const liensMenu = document.querySelectorAll(".sidebar-menu a");
+
+const pages = document.querySelectorAll(".page-section");
+
+liensMenu.forEach(function(lien) {
+
+    lien.addEventListener("click", function(e) {
+
+        e.preventDefault();
+
+        const pageCible = lien.getAttribute("href").substring(1);
+
+        pages.forEach(function(page) {
+            page.classList.remove("active");
+        });
+
+        const page = document.getElementById(pageCible);
+
+        if (page) {
+            page.classList.add("active");
+        }
+
+        liensMenu.forEach(function(item) {
+            item.classList.remove("active");
+        });
+
+        lien.classList.add("active");
+
+    });
+
+});
+/* ==================================
+   ITORA - MENU MOBILE
+================================== */
+const menuToggle = document.getElementById("menuToggle");
+const sidebarMobile = document.querySelector(".sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+// OUVRIR LE MENU
+
+menuToggle.addEventListener("click", function() {
+
+    sidebarMobile.classList.add("active");
+    sidebarOverlay.classList.add("active");
+    menuToggle.classList.add("menu-hidden");
+
+});
+
+// FERMER EN CLIQUANT SUR LE FOND
+
+sidebarOverlay.addEventListener("click", function() {
+
+    sidebarMobile.classList.remove("active");
+    sidebarOverlay.classList.remove("active");
+    menuToggle.classList.remove("menu-hidden");
+
+});
+
+// FERMER APRÈS AVOIR CHOISI UNE PAGE
+
+liensMenu.forEach(function(lien) {
+
+    lien.addEventListener("click", function() {
+
+        sidebarMobile.classList.remove("active");
+        sidebarOverlay.classList.remove("active");
+        menuToggle.classList.remove("menu-hidden");
+
+    });
+
+});
+// DATE ET HEURE DU DASHBOARD
+
+function actualiserDateHeure() {
+
+    const maintenant = new Date();
+
+    const date = maintenant.toLocaleDateString("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    const heure = maintenant.toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    });
+
+    document.getElementById("dateJour").textContent = date;
+    document.getElementById("heureActuelle").textContent = heure;
+}
+
+actualiserDateHeure();
+
+setInterval(actualiserDateHeure, 1000);
+
+// AFFICHER LES TECHNICIENS
+
+function afficherTechniciens() {
+
+    listeTechniciens.innerHTML = "";
+
+    techniciens.forEach(function(technicien) {
+
+        const index = techniciens.indexOf(technicien);
+
+        const ligne = document.createElement("tr");
+
+        ligne.innerHTML = `
+            <td>${technicien.nom}</td>
+            <td>${technicien.prenom}</td>
+            <td>${technicien.email}</td>
+            <td>${technicien.telephone}</td>
+            <td>${technicien.specialite}</td>
+            <td>${technicien.statut}</td>
+            <td>
+                <button class="btn-modifier" onclick="modifierTechnicien(${index})">
+                    Modifier
+                </button>
+
+                <button class="btn-supprimer" onclick="supprimerTechnicien(${index})">
+                    Supprimer
+                </button>
+            </td>
+        `;
+
+        listeTechniciens.appendChild(ligne);
+
+    });
+
+}
+
+// MODIFIER UN TECHNICIEN
+
+function modifierTechnicien(index) {
+
+    const technicien = techniciens[index];
+
+    ouvrirModal("Modifier un technicien", `
+
+        <label>Nom</label>
+        <input type="text" id="modifNomTechnicien" value="${technicien.nom}" required>
+
+        <label>Prénom</label>
+        <input type="text" id="modifPrenomTechnicien" value="${technicien.prenom}" required>
+
+        <label>Email</label>
+        <input type="email" id="modifEmailTechnicien" value="${technicien.email}" required>
+
+        <label>Téléphone</label>
+        <input type="tel" id="modifTelephoneTechnicien" value="${technicien.telephone}" required>
+
+        <label>Spécialité</label>
+        <input type="text" id="modifSpecialiteTechnicien" value="${technicien.specialite}" required>
+
+        <label>Statut</label>
+        <select id="modifStatutTechnicien">
+            <option value="Actif" ${technicien.statut === "Actif" ? "selected" : ""}>Actif</option>
+            <option value="Inactif" ${technicien.statut === "Inactif" ? "selected" : ""}>Inactif</option>
+        </select>
+
+    `);
+
+    formulaireModification.onsubmit = function(event) {
+
+        event.preventDefault();
+
+        technicien.nom = document.querySelector("#modifNomTechnicien").value;
+        technicien.prenom = document.querySelector("#modifPrenomTechnicien").value;
+        technicien.email = document.querySelector("#modifEmailTechnicien").value;
+        technicien.telephone = document.querySelector("#modifTelephoneTechnicien").value;
+        technicien.specialite = document.querySelector("#modifSpecialiteTechnicien").value;
+        technicien.statut = document.querySelector("#modifStatutTechnicien").value;
+
+        localStorage.setItem("techniciens", JSON.stringify(techniciens));
+
+        afficherTechniciens();
+        actualiserStatistiquesTechniciens();
+        actualiserDashboard();
+
+        afficherNotification("Technicien modifié avec succès.", "succes");
+
+        fermerFenetreModal();
+
+    };
+
+}
+// SUPPRIMER UN TECHNICIEN
+
+function supprimerTechnicien(index) {
+
+    const technicien = techniciens[index];
+
+    ouvrirModal("Supprimer un technicien", `
+        <p>Voulez-vous vraiment supprimer le technicien
+        <strong>${technicien.prenom} ${technicien.nom}</strong> ?</p>
+    `);
+
+    const boutonEnregistrer = formulaireModification.querySelector('button[type="submit"]');
+
+    boutonEnregistrer.textContent = "Supprimer";
+    boutonEnregistrer.classList.add("btn-supprimer");
+
+    formulaireModification.onsubmit = function(event) {
+
+        event.preventDefault();
+
+        techniciens.splice(index, 1);
+
+        localStorage.setItem("techniciens", JSON.stringify(techniciens));
+
+        afficherTechniciens();
+        actualiserStatistiquesTechniciens();
+        actualiserDashboard();
+
+        afficherNotification("Technicien supprimé avec succès.", "succes");
+
+        fermerFenetreModal();
+
+    };
+
+}
+// ACTUALISER LES STATISTIQUES DES TECHNICIENS
+
+function actualiserStatistiquesTechniciens() {
+
+    document.querySelector("#totalTechniciens").textContent = techniciens.length;
+
+    const techniciensActifs = techniciens.filter(function(technicien) {
+        return technicien.statut === "Actif";
+    }).length;
+
+    document.querySelector("#techniciensActifs").textContent = techniciensActifs;
+    document.querySelector("#techniciensActifs").textContent = techniciensActifs;
+
+}
+// ACTUALISER LES STATISTIQUES DES INTERVENTIONS
+
+function actualiserStatistiquesInterventions() {
+
+    // Total des interventions
+    document.querySelector("#totalInterventionsPage").textContent = interventions.length;
+
+    // Interventions terminées
+    const interventionsTerminees = interventions.filter(function(intervention) {
+        return intervention.resultat === "Terminée";
+    }).length;
+
+    document.querySelector("#interventionsTerminees").textContent = interventionsTerminees;
+
+    // Interventions en cours
+    const interventionsEnCours = interventions.filter(function(intervention) {
+        return intervention.resultat === "En cours";
+    }).length;
+
+    document.querySelector("#interventionsEnCours").textContent = interventionsEnCours;
+
+}
+// AJOUTER UN TECHNICIEN
+
+technicienForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const technicien = {
+        nom: document.querySelector("#nomTechnicien").value,
+        prenom: document.querySelector("#prenomTechnicien").value,
+        email: document.querySelector("#emailTechnicien").value,
+        telephone: document.querySelector("#telephoneTechnicien").value,
+        specialite: document.querySelector("#specialiteTechnicien").value,
+        statut: document.querySelector("#statutTechnicien").value
+    };
+
+    techniciens.push(technicien);
+
+    localStorage.setItem("techniciens", JSON.stringify(techniciens));
+
+    afficherTechniciens();
+    actualiserDashboard();
+
+    technicienForm.reset();
+
+    afficherNotification("Technicien ajouté avec succès.", "succes");
+
+});
