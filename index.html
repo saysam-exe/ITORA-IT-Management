@@ -17,6 +17,139 @@
 
 <body>
 
+    <div id="pageConnexion" class="login-page">
+
+        <div class="login-card">
+
+            <div class="login-logo scanner-logo">
+                <div class="scanner-frame"></div>
+                <div class="scanner-beam"></div>
+                <div class="scanner-glow"></div>
+                <img src="itora-logo.png" alt="Logo ITORA">
+            </div>
+
+            <p class="login-subtitle">IT MANAGEMENT PLATFORM</p>
+
+            <h1>Bienvenue sur ITORA</h1>
+            <p class="login-description">
+                Connectez-vous à votre espace professionnel.
+            </p>
+
+            <form id="loginForm">
+
+                <label for="loginEmail">Adresse email</label>
+                <input type="email" id="loginEmail" placeholder="exemple@entreprise.com" required>
+
+                <label for="loginPassword">Mot de passe</label>
+                <div class="password-container">
+                    <input type="password" id="loginPassword" placeholder="Votre mot de passe" required>
+
+                    <button type="button" id="togglePassword" class="toggle-password">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="login-options">
+                    <label>
+                        <input type="checkbox" id="rememberMe">
+                        Se souvenir de moi
+                    </label>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="#" id="forgotPassword">Mot de passe oublié ?</a>
+                </div>
+
+                <button type="submit">Se connecter</button>
+
+            </form>
+
+            <div class="register-link">
+                <p>Vous n'avez pas encore de compte ?</p>
+                <a href="#" id="openRegister">Créer un compte</a>
+
+            </div>
+
+            <p class="login-footer">© ITORA — IT Management</p>
+
+        </div>
+
+
+        <!-- Fenêtre de récupération du mot de passe -->
+        <div id="forgotPasswordModal" class="forgot-modal" style="display: none;">
+
+            <div class="forgot-card">
+                <h2>Mot de passe oublié ?</h2>
+
+                <p>Entrez votre adresse email pour demander la réinitialisation de votre mot de passe.</p>
+
+                <input type="email" id="recoveryEmail" placeholder="Votre adresse email">
+
+                <button type="button" id="recoveryButton">
+                    Envoyer la demande
+                </button>
+
+                <button type="button" id="closeRecovery">
+                    Retour à la connexion
+                </button>
+            </div>
+
+        </div>
+
+
+        <!-- PAGE D'INSCRIPTION -->
+        <div id="registerCard" class="login-card register-card" style="display: none;">
+
+            <div class="login-logo scanner-logo">
+                <div class="scanner-beam"></div>
+                <div class="scanner-glow"></div>
+                <img src="itora-logo.png" alt="Logo ITORA">
+            </div>
+
+            <p class="login-subtitle">IT MANAGEMENT PLATFORM</p>
+
+            <h1>Créer un compte</h1>
+            <p class="login-description">
+                Rejoignez ITORA et gérez votre informatique.
+            </p>
+
+            <form id="registerForm">
+
+                <label for="registerCompany">Nom de l'entreprise</label>
+                <input type="text" id="registerCompany" placeholder="Votre entreprise" required>
+
+                <label for="registerName">Nom complet</label>
+                <input type="text" id="registerName" placeholder="Votre nom complet" required>
+
+                <label for="registerEmail">Adresse email</label>
+                <input type="email" id="registerEmail" placeholder="exemple@entreprise.com" required>
+
+                <label for="registerPassword">Mot de passe</label>
+                <input type="password" id="registerPassword" placeholder="Créer un mot de passe" required>
+
+                <label for="confirmPassword">Confirmer le mot de passe</label>
+                <input type="password" id="confirmPassword" placeholder="Confirmer votre mot de passe" required>
+
+                <button type="submit">Créer mon compte</button>
+
+            </form>
+
+            <div class="register-link">
+                <p>Vous avez déjà un compte ?</p>
+                <a href="#" id="backToLogin">Se connecter</a>
+            </div>
+
+            <p class="login-footer">© ITORA — IT Management</p>
+
+        </div>
+
+
+    </div>
+
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <div id="notificationContainer"></div>
@@ -42,7 +175,7 @@
                 <span>▦</span> Dashboard
             </a>
 
-            <a href="#clients">
+            <a href="#clients" id="menuClients">
                 <span>♙</span> Clients
             </a>
 
@@ -81,6 +214,10 @@
                 <span>▤</span> Rapports
             </a>
 
+            <a href="#profil">
+                <span>👤</span> Profil
+            </a>
+
             <a href="#parametres">
                 <span>⚙</span> Paramètres
             </a>
@@ -116,7 +253,7 @@
 
         <div class="user-profile">
 
-            <button class="login-button" title="Connexion">
+            <button class="login-button" id="openProfileBtn" title="Mon profil">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7"
                     stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="9"></circle>
@@ -125,7 +262,10 @@
                 </svg>
             </button>
 
-            <span class="user-name">By Samuel Bekhit</span>
+            <span class="user-name" id="userNameDisplay">By Samuel Bekhit</span>
+            <button id="logoutButton" class="logout-button">
+                Déconnexion
+            </button>
 
         </div>
     </header>
@@ -164,7 +304,7 @@
 
             <div class="dashboard-cards">
 
-                <div class="dashboard-card">
+                <div class="dashboard-card" data-target="clients">
                     <svg class="card-icon" viewBox="0 0 96 80" xmlns="http://www.w3.org/2000/svg">
 
                         <!-- Tête gauche -->
@@ -194,7 +334,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card">
+                <div class="dashboard-card" data-target="equipements">
                     <h3>Équipements</h3>
                     <i data-lucide="monitor" class="card-icon"></i>
                     <p id="totalEquipements">0</p>
@@ -204,7 +344,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card">
+                <div class="dashboard-card" data-target="incidents" data-filter="ouverts">
                     <i data-lucide="alert-triangle" class="card-icon"></i>
                     <h3>Incidents ouverts</h3>
                     <p id="totalIncidents">0</p>
@@ -214,7 +354,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card">
+                <div class="dashboard-card" data-target="interventions">
                     <i data-lucide="wrench" class="card-icon"></i>
                     <h3>Interventions</h3>
                     <p id="totalInterventions">0</p>
@@ -224,7 +364,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card">
+                <div class="dashboard-card" data-target="incidents">
                     <h3>Total des tickets</h3>
                     <i data-lucide="tickets" class="card-icon"></i>
                     <p id="totalTickets">0</p>
@@ -234,8 +374,8 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card">
-                    <i data-lucide="hammer" class="card-icon"></i>
+                <div class="dashboard-card" data-target="equipements" data-filter="reparation"> <i data-lucide="hammer"
+                        class="card-icon"></i>
                     <h3>En réparation</h3>
                     <p id="equipementsEnReparation">0</p>
                     <div class="reparation-evolution">
@@ -245,7 +385,7 @@
                 </div>
 
 
-                <div class="dashboard-card">
+                <div class="dashboard-card" data-target="techniciens">
                     <i data-lucide="user-cog" class="card-icon"></i>
                     <h3>Techniciens</h3>
                     <p id="totalTechniciensPage">0</p>
@@ -256,7 +396,6 @@
 
             </div> <!-- Fin de dashboard-cards -->
 
-
             <div class="dashboard-layout">
 
                 <div class="dashboard-top-row">
@@ -265,6 +404,10 @@
                         <h3>IT Health Score</h3>
                         <p id="itHealthScore">--</p>
                         <span>Indice de santé du parc informatique / 100</span>
+
+                        <div class="health-score-evolution" id="healthScoreEvolution">
+                            Évolution mensuelle : en attente des données
+                        </div>
                     </div>
 
                     <div class="dashboard-future-card">
@@ -300,34 +443,56 @@
                     </div>
                 </div>
 
-                <!-- EVOLUTION DU PARC INFORMATIQUE -->
 
-                <div class="evolution-card">
+                <!-- EVOLUTION DU PARC INFORMATIQUE + ALERTES IMPORTANTES -->
+                <div class="dashboard-bottom-row">
 
-                    <div class="evolution-header">
-                        <div>
-                            <h3>Évolution du parc informatique</h3>
-                            <p>Suivi mensuel des clients et des équipements</p>
+                    <!-- ÉVOLUTION DU PARC INFORMATIQUE -->
+                    <div class="evolution-card">
+
+                        <div class="evolution-header">
+                            <div>
+                                <h3>Évolution du parc informatique</h3>
+                                <p>Suivi mensuel des clients et des équipements</p>
+                            </div>
                         </div>
+
+                        <div class="evolution-legende">
+                            <span class="legende-clients">● Clients</span>
+                            <span class="legende-equipements">● Équipements</span>
+                        </div>
+
+                        <div class="evolution-chart">
+                            <canvas id="evolutionChart"></canvas>
+                        </div>
+
                     </div>
 
-                    <div class="evolution-legende">
-                        <span class="legende-clients">● Clients</span>
-                        <span class="legende-equipements">● Équipements</span>
+                    <!-- ALERTES IMPORTANTES -->
+                    <div class="alertes-importantes">
+
+                        <div class="alertes-header">
+                            <h3>
+                                <i data-lucide="alert-triangle"></i>
+                                Alertes importantes
+                            </h3>
+                            <span>Surveillance du parc informatique</span>
+                        </div>
+
+                        <div id="alertesDashboard">
+                            <!-- Les alertes seront affichées ici -->
+                        </div>
+
                     </div>
 
-                    <div class="evolution-chart">
-                        <canvas id="evolutionChart"></canvas>
-                    </div>
+                </div> <!-- Fin de dashboard-bottom-row -->
 
-                </div>
+            </div> <!-- Fin de dashboard-layout -->
 
-            </div>
-
-        </section>
+        </section> <!-- Fin de dashboard -->
 
 
-        <section id="clients" class="page-section client-section">
+        <section id="clients" class="page-section page-clients">
             <h2>Gestion des clients</h2>
 
             <form id="clientForm">
@@ -428,8 +593,28 @@
 
 
         <section id="incidents" class="page-section incident-section">
-
             <h2>Gestion des incidents</h2>
+
+            <div class="incidents-stats">
+
+                <div class="incident-stat-card">
+                    <h3>Total incidents</h3>
+                    <p id="totalIncidentsPage">0</p>
+                </div>
+
+                <div class="incident-stat-card">
+                    <h3>Résolus</h3>
+                    <p id="incidentsResolusPage">0</p>
+                </div>
+
+                <div class="incident-stat-card">
+                    <h3>En cours</h3>
+                    <p id="incidentsEnCoursPage">0</p>
+                </div>
+
+            </div>
+
+
 
             <form id="incidentForm">
 
@@ -651,14 +836,145 @@
 
         </section>
 
+
+
         <!-- PAGE CHAT -->
         <section id="chat" class="page-section">
 
-            <h2>Chat</h2>
+            <div class="chat-header">
+                <div>
+                    <h2>Chat ITORA</h2>
+                    <p>Communication et résolution des incidents</p>
+                </div>
+            </div>
 
-            <p>Échangez des messages avec les membres de votre équipe technique.</p>
+            <!-- STATISTIQUES DU CHAT -->
+            <div class="chat-stats">
 
+                <div class="chat-stat-card">
+                    <span>Conversations actives</span>
+                    <h3 id="chatTotalConversations">0</h3>
+                    <small>Discussions liées aux incidents</small>
+                </div>
+
+                <div class="chat-stat-card">
+                    <span>Incidents en cours</span>
+                    <h3 id="chatTotalEnCours">0</h3>
+                    <small>Incidents nécessitant un suivi</small>
+                </div>
+
+                <div class="chat-stat-card">
+                    <span>Incidents résolus</span>
+                    <h3 id="chatTotalResolus">0</h3>
+                    <small>Incidents terminés</small>
+                </div>
+
+            </div>
+
+            <!-- DISPOSITION DU CHAT ET DES CONTACTS -->
+            <div class="chat-layout">
+
+                <!-- CHAT DES INCIDENTS -->
+                <div class="chat-container">
+
+                    <!-- LISTE DES CONVERSATIONS -->
+                    <div class="chat-sidebar">
+
+                        <div class="chat-sidebar-header">
+                            <h3>Conversations</h3>
+                            <span>Équipe technique</span>
+                        </div>
+
+                        <input type="text" id="rechercheConversation" placeholder="Rechercher une conversation...">
+
+                        <input type="text" id="rechercheSolution" placeholder="Rechercher une solution...">
+
+                        <button type="button" id="effacerRechercheSolution">
+                            Effacer la recherche
+                        </button>
+
+                        <div id="listeConversations">
+                            <!-- Les conversations seront affichées ici -->
+                        </div>
+
+                    </div>
+
+                    <!-- ZONE DE DISCUSSION -->
+                    <div class="chat-main">
+
+                        <div class="chat-conversation-header">
+                            <div>
+                                <h3 id="chatTitre">Bienvenue sur ITORA Chat</h3>
+                                <p id="chatSousTitre">Sélectionnez une conversation</p>
+                            </div>
+
+                            <span id="chatStatut" class="chat-statut">
+                                En attente
+                            </span>
+                        </div>
+
+                        <div id="chatMessages" class="chat-messages">
+                            <p class="chat-empty">
+                                Sélectionnez une conversation pour commencer à échanger.
+                            </p>
+                        </div>
+
+                        <!-- FORMULAIRE DE MESSAGE -->
+                        <form id="chatForm" class="chat-form">
+
+                            <input type="text" id="chatMessageInput" placeholder="Écrire un message..."
+                                autocomplete="off">
+
+                            <button type="submit">Envoyer</button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <!-- CARTE DES CONTACTS TECHNICIENS -->
+                <div class="chat-contacts">
+
+                    <!-- COLONNE GAUCHE : TECHNICIENS -->
+                    <div class="chat-contacts-list">
+
+                        <div class="chat-contacts-header">
+                            <h3>Équipe technique</h3>
+                            <p>Contacts et messages privés</p>
+                        </div>
+
+                        <input type="text" id="rechercheTechnicienDM" placeholder="Rechercher un technicien...">
+
+                        <div id="listeContactsDM">
+                            <!-- Contacts affichés par JavaScript -->
+                        </div>
+
+                    </div>
+
+                    <!-- COLONNE DROITE : DISCUSSION -->
+                    <div class="chat-dm">
+
+                        <div class="chat-dm-header">
+                            <h4 id="chatDMTitre">Discussion privée</h4>
+                            <span id="chatDMStatut">Sélectionnez un technicien</span>
+                        </div>
+
+                        <div id="chatDMMessages" class="chat-dm-messages">
+                            <p>Sélectionnez un technicien pour commencer une discussion.</p>
+                        </div>
+
+                        <form id="chatDMForm" class="chat-dm-form">
+                            <input type="text" id="chatDMInput" placeholder="Écrire un message..." autocomplete="off">
+                            <button type="submit">Envoyer</button>
+                        </form>
+
+                    </div>
+
+                </div>
         </section>
+
+
 
         <!-- PAGE SÉCURITÉ -->
         <section id="securite" class="page-section">
@@ -678,6 +994,265 @@
 
         </section>
 
+        <!-- PAGE PROFIL -->
+        <section id="profil" class="page-section">
+
+            <div class="profile-header">
+                <div>
+                    <h2>Mon profil</h2>
+                    <p>Gérez vos informations personnelles et votre compte ITORA.</p>
+                </div>
+            </div>
+
+            <!-- IDENTITE -->
+            <div class="profile-container">
+
+                <div class="profile-avatar-large" id="profileAvatarInitials">SB</div>
+
+                <div class="profile-details">
+                    <h3 id="profileIdentityName">Samuel Bekhit</h3>
+                    <p>Administrateur</p>
+                    <span>Compte ITORA</span>
+                </div>
+
+                <div class="profile-status">
+                    <span class="status-dot"></span>
+                    Compte actif
+                </div>
+
+            </div>
+            <div class="profile-layout">
+
+                <nav class="profile-sidebar">
+
+                    <button type="button" class="profile-tab active" data-tab="profilePersonal">
+                        Informations personnelles
+                    </button>
+
+                    <button type="button" class="profile-tab" data-tab="profileProfessional">
+                        Informations professionnelles
+                    </button>
+
+                    <button type="button" class="profile-tab" data-tab="profileSecurity">
+                        Sécurité du compte
+                    </button>
+
+                    <button type="button" class="profile-tab" data-tab="profilePreferences">
+                        Préférences
+                    </button>
+
+                </nav>
+
+                <div class="profile-content">
+                    <div class="profile-tab-content active" id="profilePersonal">
+                        <!-- INFORMATIONS PERSONNELLES -->
+
+                        <div class="profile-section-actions">
+                            <button class="profile-edit-btn" id="editProfileBtn">
+                                ✎ Modifier
+                            </button>
+                        </div>
+                        <div class="profile-card">
+                            <h3>Informations personnelles</h3>
+
+                            <div class="profile-info-grid">
+
+                                <div class="profile-info-item">
+                                    <span>Nom complet</span>
+                                    <strong id="profileName">Samuel Bekhit</strong>
+                                    <input type="text" id="editProfileName" value="Samuel Bekhit" class="profile-input"
+                                        hidden>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Adresse e-mail</span>
+                                    <strong id="profileEmail">Non renseignée</strong>
+                                    <input type="text" id="editProfileEmail" placeholder="Votre adresse e-mail"
+                                        class="profile-input" hidden>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Téléphone</span>
+                                    <strong id="profilePhone">Non renseigné</strong>
+                                    <input type="tel" id="editProfilePhone" placeholder="Votre téléphone"
+                                        class="profile-input" hidden>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Localisation</span>
+                                    <strong id="profileLocation">Non renseignée</strong>
+                                    <input type="text" id="editProfileLocation" placeholder="Votre ville"
+                                        class="profile-input" hidden>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="profile-actions" id="profileActions" hidden>
+                            <button type="button" id="saveProfileBtn">Enregistrer</button>
+                            <button type="button" id="cancelProfileBtn">Annuler</button>
+                        </div>
+
+                    </div>
+                    <div class="profile-tab-content" id="profileProfessional">
+                        <div class="profile-section-actions">
+                            <button class="profile-edit-btn" id="editProfessionalBtn">
+                                ✎ Modifier
+                            </button>
+                        </div>
+                        <!-- INFORMATIONS PROFESSIONNELLES -->
+                        <div class="profile-card">
+                            <h3>Informations professionnelles</h3>
+
+                            <div class="profile-info-grid">
+
+                                <div class="profile-info-item">
+                                    <span>Entreprise</span>
+                                    <strong id="profileCompany">ITORA</strong>
+                                    <input type="text" id="editProfileCompany" value="ITORA" class="profile-input"
+                                        hidden>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Fonction</span>
+                                    <strong id="profileJob">Administrateur</strong>
+                                    <input type="text" id="editProfileJob" value="Administrateur" class="profile-input"
+                                        hidden>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Type de compte</span>
+                                    <strong id="profileAccountType">Administrateur principal</strong>
+                                    <input type="text" id="editProfileAccountType" value="Administrateur principal"
+                                        class="profile-input" hidden>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Statut du compte</span>
+                                    <strong id="profileAccountStatus">Actif</strong>
+                                    <input type="text" id="editProfileAccountStatus" value="Actif" class="profile-input"
+                                        hidden>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-actions" id="professionalActions" hidden>
+                            <button type="button" id="saveProfessionalBtn">Enregistrer</button>
+                            <button type="button" id="cancelProfessionalBtn">Annuler</button>
+                        </div>
+
+                    </div> <!-- Fin de profileProfessional -->
+
+                    <div class="profile-tab-content" id="profileSecurity">
+                        <!-- SECURITE -->
+                        <div class="profile-card">
+                            <h3>Sécurité du compte</h3>
+
+                            <div class="profile-info-grid">
+
+                                <div class="profile-info-item">
+                                    <span>Mot de passe</span>
+                                    <strong>••••••••••</strong>
+                                    <button type="button" class="profile-security-btn" id="changePasswordBtn">
+                                        Modifier le mot de passe
+                                    </button>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Dernière connexion</span>
+                                    <strong>Non disponible</strong>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Authentification</span>
+                                    <strong>Connexion locale (prototype)</strong>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>État de sécurité</span>
+                                    <strong>À configurer</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-tab-content" id="profilePreferences">
+                        <div class="profile-section-actions">
+                            <button class="profile-edit-btn" id="editPreferencesBtn">
+                                ✎ Modifier
+                            </button>
+                        </div>
+                        <!-- PREFERENCES -->
+                        <div class="profile-card">
+                            <h3>Préférences</h3>
+
+                            <div class="profile-info-grid">
+
+                                <div class="profile-info-item">
+                                    <span>Langue</span>
+                                    <strong>Français</strong>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Thème</span>
+                                    <strong>Sombre</strong>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Notifications</span>
+                                    <strong>Activées</strong>
+                                </div>
+
+                                <div class="profile-info-item">
+                                    <span>Interface</span>
+                                    <strong>ITORA</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- FENETRE MODIFICATION MOT DE PASSE -->
+            <div class="password-modal" id="passwordModal">
+
+                <div class="password-modal-content">
+
+                    <div class="password-modal-header">
+                        <h3>Modifier le mot de passe</h3>
+                        <button type="button" id="closePasswordX" class="close-password-x">✕</button>
+                    </div>
+
+                    <label for="oldPassword">Ancien mot de passe</label>
+                    <div class="password-field">
+                        <input type="password" id="oldPassword" placeholder="Ancien mot de passe">
+                        <button type="button" class="toggle-profile-password"
+                            data-target="oldPassword">Afficher</button>
+                    </div>
+
+                    <label for="newPassword">Nouveau mot de passe</label>
+                    <div class="password-field">
+                        <input type="password" id="newPassword" placeholder="Nouveau mot de passe">
+                        <button type="button" class="toggle-profile-password"
+                            data-target="newPassword">Afficher</button>
+                    </div>
+
+                    <label for="confirmNewPassword">Confirmer le nouveau mot de passe</label>
+                    <div class="password-field">
+                        <input type="password" id="confirmNewPassword" placeholder="Confirmer le mot de passe">
+                        <button type="button" class="toggle-profile-password"
+                            data-target="confirmNewPassword">Afficher</button>
+                    </div>
+
+                    <div class="password-modal-actions">
+                        <button type="button" id="savePasswordBtn">Enregistrer</button>
+                        <button type="button" id="closePasswordModal">Annuler</button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
         <!-- PAGE PARAMÈTRES -->
         <section id="parametres" class="page-section">
 
@@ -685,7 +1260,40 @@
 
             <p>Configurez les préférences et les paramètres de votre espace ITORA.</p>
 
+            <div class="parametres-section">
+
+                <h3>Mode de gestion ITORA</h3>
+
+                <p>Choisissez comment votre entreprise souhaite utiliser ITORA.</p>
+
+                <div class="mode-gestion">
+
+                    <label class="mode-option">
+                        <input type="radio" name="modeGestion" value="prestataire">
+                        <div>
+                            <h4>Prestataire informatique</h4>
+                            <p>Gérer plusieurs clients, leurs équipements et leurs incidents.</p>
+                        </div>
+                    </label>
+
+                    <label class="mode-option">
+                        <input type="radio" name="modeGestion" value="entreprise">
+                        <div>
+                            <h4>Entreprise</h4>
+                            <p>Gérer uniquement le parc informatique de votre entreprise.</p>
+                        </div>
+                    </label>
+
+                </div>
+
+                <button type="button" id="enregistrerModeGestion">
+                    Enregistrer le choix
+                </button>
+
+            </div>
+
         </section>
+
 
     </main>
     <!-- FENÊTRE DE MODIFICATION ITORA -->

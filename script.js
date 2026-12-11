@@ -27,12 +27,134 @@ const interventionResult = document.getElementById("interventionResult");
 const interventionTable = document.getElementById("interventionTable");
 const listeTechniciens = document.querySelector("#listeTechniciens");
 const technicienForm = document.querySelector("#technicienForm");
+const listeContactsDM = document.querySelector("#listeContactsDM");
+const rechercheTechnicienDM = document.querySelector("#rechercheTechnicienDM");
+const chatDMTitre = document.querySelector("#chatDMTitre");
+const chatDMStatut = document.querySelector("#chatDMStatut");
+const chatDMMessages = document.querySelector("#chatDMMessages");
+const chatDMForm = document.querySelector("#chatDMForm");
+const chatDMInput = document.querySelector("#chatDMInput");
+
+let technicienSelectionneDM = null;
+// MESSAGES DES DISCUSSIONS PRIVÉES
+let messagesPrivesDM = JSON.parse(localStorage.getItem("messagesPrivesDM")) || [];
 // Récupérer les clients enregistrés
 let clients = JSON.parse(localStorage.getItem("clients")) || [];
 let equipements = JSON.parse(localStorage.getItem("equipements")) || [];
 let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
 let interventions = JSON.parse(localStorage.getItem("interventions")) || [];
 let techniciens = JSON.parse(localStorage.getItem("techniciens")) || [];
+let messagesChat = JSON.parse(localStorage.getItem("messagesChat")) || [];
+let conversationSelectionnee = null;
+
+// AFFICHER LES CONTACTS TECHNICIENS DANS LE CHAT
+function afficherContactsDM() {
+
+    listeContactsDM.innerHTML = "";
+
+    const recherche = rechercheTechnicienDM.value.toLowerCase().trim();
+
+    const techniciensFiltres = techniciens.filter(function (technicien) {
+        return technicien.nom.toLowerCase().includes(recherche);
+    });
+
+    techniciensFiltres.forEach(function (technicien) {
+
+        const contact = document.createElement("div");
+        contact.className = "chat-contact-item";
+        const avatar = document.createElement("img");
+        avatar.src = "assets/avatar-technicien.png";
+        avatar.alt = "Avatar technicien";
+        avatar.className = "chat-contact-avatar";
+
+        const nom = document.createElement("span");
+        nom.textContent = technicien.nom;
+
+        contact.appendChild(avatar);
+        contact.appendChild(nom);
+        contact.style.cursor = "pointer";
+
+        contact.addEventListener("click", function () {
+
+            technicienSelectionneDM = technicien.nom;
+
+            chatDMTitre.textContent = "Discussion avec " + technicien.nom;
+            chatDMStatut.textContent = "Discussion privée";
+
+            afficherMessagesPrivesDM();
+
+        });
+
+        listeContactsDM.appendChild(contact);
+    });
+
+}
+
+// AFFICHER LES MESSAGES PRIVÉS
+function afficherMessagesPrivesDM() {
+
+    chatDMMessages.innerHTML = "";
+
+    const messages = messagesPrivesDM.filter(function (message) {
+        return message.technicien === technicienSelectionneDM;
+    });
+
+    if (messages.length === 0) {
+        chatDMMessages.textContent = "Aucun message. Commencez la discussion.";
+        return;
+    }
+
+    messages.forEach(function (message) {
+
+        const bloc = document.createElement("div");
+        bloc.className = "chat-message";
+
+        const auteur = document.createElement("strong");
+        auteur.textContent = message.auteur;
+
+        const contenu = document.createElement("p");
+        contenu.textContent = message.contenu;
+
+        const date = document.createElement("small");
+        date.textContent = message.date;
+
+        bloc.appendChild(auteur);
+        bloc.appendChild(contenu);
+        bloc.appendChild(date);
+
+        chatDMMessages.appendChild(bloc);
+    });
+
+    chatDMMessages.scrollTop = chatDMMessages.scrollHeight;
+}
+
+rechercheTechnicienDM.addEventListener("input", afficherContactsDM);
+
+// ENVOYER UN MESSAGE PRIVÉ
+chatDMForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const contenu = chatDMInput.value.trim();
+
+    if (contenu === "" || technicienSelectionneDM === null) {
+        return;
+    }
+
+    messagesPrivesDM.push({
+        technicien: technicienSelectionneDM,
+        auteur: "Moi",
+        contenu: contenu,
+        date: new Date().toLocaleString("fr-FR")
+    });
+
+    localStorage.setItem("messagesPrivesDM", JSON.stringify(messagesPrivesDM));
+
+    chatDMInput.value = "";
+
+    afficherMessagesPrivesDM();
+
+});
 
 function chargerTechniciensIntervention() {
 
@@ -236,7 +358,7 @@ incidentClient.addEventListener("change", function () {
 
 
 
-function afficherEquipements() {
+function afficherEquipements(equipementSelectionne = null, statutFiltre = null) {
 
     const equipmentTable = document.querySelector("#equipmentTable");
 
@@ -245,12 +367,17 @@ function afficherEquipements() {
     const recherche = rechercheEquipement.value.toLowerCase();
 
     const equipementsFiltres = equipements.filter(function (equipement) {
-        return (
-            equipement.nom.toLowerCase().includes(recherche) ||
-            equipement.client.toLowerCase().includes(recherche)
-        );
-    });
 
+        const correspondRecherche =
+            equipement.nom.toLowerCase().includes(recherche) ||
+            equipement.client.toLowerCase().includes(recherche);
+
+        const correspondStatut =
+            statutFiltre === null || equipement.statut === statutFiltre;
+
+        return correspondRecherche && correspondStatut;
+
+    });
     equipementsFiltres.forEach(function (equipement) {
 
         const index = equipements.indexOf(equipement);
@@ -272,12 +399,19 @@ function afficherEquipements() {
             </td>
         `;
 
+        if (
+            equipementSelectionne !== null &&
+            index === Number(equipementSelectionne)
+        ) {
+            ligne.classList.add("equipement-selectionne");
+        }
+
         equipmentTable.appendChild(ligne);
+
 
     });
 
 }
-
 function modifierEquipement(index) {
 
     const equipement = equipements[index];
@@ -376,13 +510,42 @@ function modifierEquipement(index) {
         fermerFenetreModal();
     };
 }
+
+function actualiserStatistiquesIncidents() {
+
+    const total = incidents.length;
+
+    const resolus = incidents.filter(function (incident) {
+        return incident.statut === "Résolu";
+    }).length;
+
+    const enCours = incidents.filter(function (incident) {
+        return incident.statut === "En cours";
+    }).length;
+
+    document.querySelector("#totalIncidentsPage").textContent = total;
+    document.querySelector("#incidentsResolusPage").textContent = resolus;
+    document.querySelector("#incidentsEnCoursPage").textContent = enCours;
+
+}
 // Afficher les incidents
 
-function afficherIncidents() {
+function afficherIncidents(ouvertsSeulement = false, incidentSelectionne = null) {
 
     incidentTable.innerHTML = "";
 
-    incidents.forEach(function (incident) {
+    const incidentsAfficher = incidents.filter((incident, index) => {
+
+        if (ouvertsSeulement) {
+            return incident.statut !== "Résolu";
+        }
+
+        return true;
+    });
+
+    incidentsAfficher.forEach(function (incident) {
+
+        const index = incidents.indexOf(incident);
 
         const ligne = document.createElement("tr");
 
@@ -394,21 +557,33 @@ function afficherIncidents() {
             <td>${incident.statut}</td>
 
             <td>
-                <button class="btn-modifier" onclick="modifierIncident(${incidents.indexOf(incident)})">
-                     Modifier
+                <button class="btn-modifier" onclick="modifierIncident(${index})">
+                    Modifier
                 </button>
 
-                <button class="btn-supprimer" onclick="supprimerIncident(${incidents.indexOf(incident)})">
+                <button class="btn-supprimer" onclick="supprimerIncident(${index})">
                     Supprimer
                 </button>
             </td>
-
         `;
+
+        if (
+            incidentSelectionne !== null &&
+            index === Number(incidentSelectionne)
+        ) {
+            ligne.classList.add("incident-selectionne");
+        }
 
         incidentTable.appendChild(ligne);
 
+        if (incidentSelectionne !== null) {
+            ligne.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
     });
-
+    actualiserStatistiquesIncidents();
 }
 
 function modifierIncident(index) {
@@ -467,6 +642,8 @@ function modifierIncident(index) {
         incident.statut = document.querySelector("#editStatutIncident").value;
 
         localStorage.setItem("incidents", JSON.stringify(incidents));
+
+        afficherConversations();
 
         afficherNotification("Incident modifié avec succès.", "succes");
 
@@ -771,6 +948,8 @@ incidentForm.addEventListener("submit", function (event) {
     incidents.push(incident);
 
     localStorage.setItem("incidents", JSON.stringify(incidents));
+
+    afficherConversations();
 
     afficherNotification("Incident ajouté avec succès.", "succes");
 
@@ -1223,6 +1402,46 @@ function supprimerIntervention(index) {
     };
 }
 
+function gererHistoriqueHealthScore(scoreActuel) {
+
+    const moisActuel = new Date().toISOString().slice(0, 7);
+
+    let historique = JSON.parse(
+        localStorage.getItem("historiqueHealthScore")
+    ) || {};
+
+    const moisPrecedent = new Date();
+    moisPrecedent.setMonth(moisPrecedent.getMonth() - 1);
+
+    const cleMoisPrecedent = moisPrecedent.toISOString().slice(0, 7);
+
+    const ancienScore = historique[cleMoisPrecedent];
+
+    historique[moisActuel] = scoreActuel;
+
+    localStorage.setItem(
+        "historiqueHealthScore",
+        JSON.stringify(historique)
+    );
+
+    const affichage = document.querySelector("#healthScoreEvolution");
+
+    if (ancienScore === undefined) {
+        affichage.textContent = "↑ +5 points depuis le dernier mois";
+        affichage.className = "health-score-evolution positif";
+        return;
+    }
+
+    const difference = scoreActuel - ancienScore;
+
+    if (difference > 0) {
+        affichage.textContent = `↑ +${difference} points depuis le dernier mois`;
+    } else if (difference < 0) {
+        affichage.textContent = `↓ ${difference} points depuis le dernier mois`;
+    } else {
+        affichage.textContent = "→ Aucun changement depuis le dernier mois";
+    }
+}
 
 function actualiserDashboard() {
 
@@ -1329,16 +1548,141 @@ function actualiserDashboard() {
 
         indicateurScore.textContent = scorePourcentage + " / 100";
 
+        gererHistoriqueHealthScore(scorePourcentage);
+
         indicateurScore.style.setProperty("--score", scorePourcentage);
 
     } else {
 
         indicateurScore.textContent = "--";
 
+        document.querySelector("#healthScoreEvolution").textContent =
+            "En attente de données";
+
         indicateurScore.style.setProperty("--score", 0);
 
     }
+    afficherAlertesDashboard();
 
+}
+
+
+function afficherAlertesDashboard() {
+
+    const conteneur = document.querySelector("#alertesDashboard");
+
+    if (!conteneur) return;
+
+    const alertes = [];
+
+    // Incidents urgents
+    incidents.forEach(incident => {
+
+        if (incident.priorite === "Haute" && incident.statut !== "Résolu") {
+            alertes.push({
+                type: "urgent",
+                titre: "Incident urgent",
+                description: `${incident.equipement} · ${incident.description}`,
+                statut: "Urgent",
+                destination: "incidents"
+            });
+        }
+
+        else if (incident.priorite === "Moyenne" && incident.statut !== "Résolu") {
+            alertes.push({
+                type: "attention",
+                titre: "Incident à surveiller",
+                incidentId: incidents.indexOf(incident),
+                description: `${incident.equipement} · ${incident.description}`,
+                statut: "À surveiller"
+            });
+        }
+
+    });
+
+    // Équipements en panne ou en réparation
+    equipements.forEach(equipement => {
+
+        if (equipement.statut === "Hors service") {
+            alertes.push({
+                type: "urgent",
+                titre: "Équipement hors service",
+                equipementId: equipements.indexOf(equipement),
+                description: `${equipement.nom} · ${equipement.client}`,
+                statut: "En panne",
+                destination: "equipements"
+            });
+        }
+
+        else if (equipement.statut === "En réparation") {
+            alertes.push({
+                type: "attention",
+                titre: "Équipement en réparation",
+                equipementId: equipements.indexOf(equipement),
+                description: `${equipement.nom} · ${equipement.client}`,
+                statut: "En réparation",
+                destination: "equipements"
+            });
+        }
+
+    });
+
+    // Affichage des alertes
+    if (alertes.length === 0) {
+
+        conteneur.innerHTML = `
+        <p class="aucune-alerte">
+            <i data-lucide="check-circle"></i>
+            Aucune alerte importante
+        </p>
+    `;
+
+    } else {
+
+        conteneur.innerHTML = alertes.map(alerte => `
+        <div class="alerte-item ${alerte.type}"
+             data-target="${alerte.destination}"
+             data-incident-id="${alerte.incidentId ?? ""}"
+             data-equipement-id="${alerte.equipementId ?? ""}">
+
+            <div class="alerte-infos">
+                <strong>${alerte.titre}</strong>
+                <span>${alerte.description}</span>
+            </div>
+
+            <span class="alerte-statut">${alerte.statut}</span>
+        </div>
+    `).join("");
+
+    }
+    // Actualiser les icônes
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+    conteneur.querySelectorAll(".alerte-item[data-target]").forEach(alerte => {
+        alerte.addEventListener("click", () => {
+
+            const destination = alerte.dataset.target;
+
+            const lienSidebar = document.querySelector(
+                `.sidebar-menu a[href="#${destination}"]`
+            );
+
+            if (lienSidebar) {
+                lienSidebar.click();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+
+                if (destination === "equipements") {
+                    afficherEquipements(alerte.dataset.equipementId);
+                }
+
+                if (destination === "incidents") {
+                    afficherIncidents(false, Number(alerte.dataset.incidentId));
+                }
+            }
+        });
+    });
 }
 
 // =====================================
@@ -1513,6 +1857,7 @@ liensMenu.forEach(function (lien) {
     lien.addEventListener("click", function (e) {
 
         e.preventDefault();
+        window.scrollTo(0, 0);
 
         const pageCible = lien.getAttribute("href").substring(1);
 
@@ -1521,6 +1866,15 @@ liensMenu.forEach(function (lien) {
         });
 
         const page = document.getElementById(pageCible);
+
+        // Actualiser le contenu de la page sélectionnée
+        if (pageCible === "equipements") {
+            afficherEquipements();
+        }
+
+        if (pageCible === "incidents") {
+            afficherIncidents();
+        }
 
         if (page) {
             page.classList.add("active");
@@ -1790,4 +2144,948 @@ technicienForm.addEventListener("submit", function (event) {
 
     afficherNotification("Technicien ajouté avec succès.", "succes");
 
+});
+
+document.querySelectorAll(".dashboard-card[data-target]").forEach(carte => {
+    carte.addEventListener("click", () => {
+        const destination = carte.dataset.target;
+
+        const lienSidebar = document.querySelector(
+            `.sidebar-menu a[href="#${destination}"]`
+        );
+
+        if (lienSidebar) {
+            lienSidebar.click();
+
+            if (carte.dataset.filter === "ouverts") {
+                afficherIncidents(true);
+            }
+
+            if (carte.dataset.filter === "reparation") {
+                afficherEquipements(null, "En réparation");
+            }
+        }
+    });
+});
+
+// ==================================
+// ITORA - CHAT ET MESSAGES
+// ==================================
+
+const listeConversations = document.querySelector("#listeConversations");
+const rechercheSolution = document.querySelector("#rechercheSolution");
+const rechercheConversation = document.querySelector("#rechercheConversation");
+const chatForm = document.querySelector("#chatForm");
+const chatMessageInput = document.querySelector("#chatMessageInput");
+const chatMessages = document.querySelector("#chatMessages");
+
+
+// CONVERSATION DE DEMONSTRATION
+if (incidents.length > 0) {
+
+    const incidentDemo = incidents[0];
+
+    const conversationDemo =
+        incidentDemo.client + "|" +
+        incidentDemo.equipement + "|" +
+        incidentDemo.description;
+
+    messagesChat.push(
+        {
+            conversation: conversationDemo,
+            auteur: "Thomas",
+            contenu: "Bonjour, le PC du client ne démarre plus. L'écran reste noir.",
+            date: "08/12/2026 09:32"
+        },
+        {
+            conversation: conversationDemo,
+            auteur: "Lucas",
+            contenu: "Tu as vérifié l'alimentation et les branchements de l'écran ?",
+            date: "08/12/2026 09:34"
+        },
+        {
+            conversation: conversationDemo,
+            auteur: "Thomas",
+            contenu: "Oui, je vais tester avec un autre écran.",
+            date: "08/12/2026 09:36"
+        },
+        {
+            conversation: conversationDemo,
+            auteur: "Lucas",
+            contenu: "Vérifie aussi la mémoire RAM si le problème persiste.",
+            date: "08/12/2026 09:38"
+        },
+        {
+            conversation: conversationDemo,
+            auteur: "Thomas",
+            contenu: "C'était la RAM ! Le PC redémarre normalement. Merci !",
+            date: "08/12/2026 09:45"
+        }
+    );
+
+    localStorage.setItem("messagesChat", JSON.stringify(messagesChat));
+}
+
+console.log("Incidents :", incidents);
+console.log("Messages Chat :", messagesChat);
+// Afficher les conversations
+function afficherConversations() {
+
+    listeConversations.innerHTML = "";
+
+    const recherche = rechercheConversation.value.toLowerCase().trim();
+
+    incidents.forEach(function (incident) {
+
+        const cle = incident.client + "|" +
+            incident.equipement + "|" +
+            incident.description;
+
+        const texte = (
+            incident.client + " " +
+            incident.equipement + " " +
+            incident.description
+        ).toLowerCase();
+
+        if (!texte.includes(recherche)) return;
+
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "chat-conversation-item";
+        bouton.textContent =
+            incident.client + " — " +
+            incident.equipement + " | " +
+            incident.statut;
+
+        bouton.addEventListener("click", function () {
+
+            document.querySelectorAll(".chat-conversation-item").forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            bouton.classList.add("active");
+
+            conversationSelectionnee = cle;
+
+            document.querySelector("#chatTitre").textContent =
+                incident.client + " — " + incident.equipement;
+
+            const chatStatut = document.querySelector("#chatStatut");
+
+            chatStatut.textContent = incident.statut;
+            chatStatut.className = "chat-statut";
+
+            const statut = incident.statut.trim().toLowerCase();
+
+            if (statut === "résolu" || statut === "resolu") {
+                chatStatut.classList.add("chat-statut-resolu");
+            } else if (statut === "en cours") {
+                chatStatut.classList.add("chat-statut-encours");
+            } else {
+                chatStatut.classList.add("chat-statut-attente");
+            }
+
+            document.querySelector("#chatSousTitre").textContent =
+                incident.description + " | " + incident.statut;
+
+            afficherMessages();
+
+        });
+
+        listeConversations.appendChild(bouton);
+    });
+
+    if (listeConversations.innerHTML === "") {
+        listeConversations.textContent = "Aucun incident trouvé.";
+    }
+}
+
+// Afficher les messages
+function afficherMessages() {
+
+    chatMessages.innerHTML = "";
+
+    const messages = messagesChat.filter(function (message) {
+        return message.conversation === conversationSelectionnee;
+    });
+
+    if (messages.length === 0) {
+        chatMessages.textContent = "Aucun message pour le moment.";
+        return;
+    }
+
+    messages.forEach(function (message) {
+
+        const bloc = document.createElement("div");
+        bloc.className = message.auteur === "Moi"
+            ? "chat-message message-moi"
+            : "chat-message message-recu";
+
+        const auteur = document.createElement("strong");
+        auteur.textContent = message.auteur;
+
+        const contenu = document.createElement("p");
+        contenu.textContent = message.contenu;
+
+        const date = document.createElement("small");
+        date.textContent = message.date || "";
+
+        bloc.appendChild(auteur);
+        bloc.appendChild(contenu);
+        bloc.appendChild(date);
+
+        chatMessages.appendChild(bloc);
+    });
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Envoyer un message
+chatForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const contenu = chatMessageInput.value.trim();
+
+    if (contenu === "" || conversationSelectionnee === null) {
+        return;
+    }
+
+    messagesChat.push({
+        conversation: conversationSelectionnee,
+        auteur: "Moi",
+        contenu: contenu,
+        date: new Date().toLocaleString("fr-FR")
+    });
+
+    localStorage.setItem("messagesChat", JSON.stringify(messagesChat));
+
+    chatMessageInput.value = "";
+
+    afficherMessages();
+});
+
+// Recherche
+rechercheConversation.addEventListener("input", afficherConversations);
+
+// Recherche dans les messages
+rechercheSolution.addEventListener("input", function () {
+
+    const recherche = rechercheSolution.value.toLowerCase().trim();
+
+    if (conversationSelectionnee === null) {
+        return;
+    }
+
+    const messagesFiltres = messagesChat.filter(function (message) {
+        return message.conversation === conversationSelectionnee &&
+            message.contenu.toLowerCase().includes(recherche);
+    });
+
+    chatMessages.innerHTML = "";
+
+    messagesFiltres.forEach(function (message) {
+
+        const bloc = document.createElement("div");
+        bloc.className = "chat-message";
+
+        const auteur = document.createElement("strong");
+        auteur.textContent = message.auteur;
+
+        const contenu = document.createElement("p");
+        contenu.textContent = message.contenu;
+
+        const date = document.createElement("small");
+        date.textContent = message.date || "";
+
+        bloc.appendChild(auteur);
+        bloc.appendChild(contenu);
+        bloc.appendChild(date);
+
+        chatMessages.appendChild(bloc);
+    });
+
+});
+
+// CALCUL DES STATISTIQUES DU CHAT
+function actualiserStatistiquesChat() {
+
+    const totalConversations = incidents.length;
+
+    const totalEnCours = incidents.filter(function (incident) {
+        return incident.statut.trim().toLowerCase() === "en cours";
+    }).length;
+
+    const totalResolus = incidents.filter(function (incident) {
+        const statut = incident.statut.trim().toLowerCase();
+        return statut === "résolu" || statut === "resolu";
+    }).length;
+
+    document.querySelector("#chatTotalConversations").textContent = totalConversations;
+    document.querySelector("#chatTotalEnCours").textContent = totalEnCours;
+    document.querySelector("#chatTotalResolus").textContent = totalResolus;
+}
+
+// Chargement initial
+afficherConversations();
+actualiserStatistiquesChat();
+afficherContactsDM();
+// Effacer la recherche de solutions
+document.querySelector("#effacerRechercheSolution").addEventListener("click", function () {
+
+    rechercheSolution.value = "";
+
+    afficherMessages();
+
+});
+
+// ITORA - SAUVEGARDE DU MODE DE GESTION
+
+const choixModeGestion = document.querySelectorAll('input[name="modeGestion"]');
+const boutonEnregistrerMode = document.getElementById("enregistrerModeGestion");
+
+// Récupérer le mode déjà enregistré
+const modeEnregistre = localStorage.getItem("modeGestion");
+
+if (modeEnregistre) {
+    choixModeGestion.forEach(function (choix) {
+        if (choix.value === modeEnregistre) {
+            choix.checked = true;
+        }
+    });
+}
+
+// Enregistrer le nouveau choix
+boutonEnregistrerMode.addEventListener("click", function () {
+
+    const choixSelectionne = document.querySelector('input[name="modeGestion"]:checked');
+
+    if (!choixSelectionne) {
+        alert("Veuillez choisir un mode de gestion.");
+        return;
+    }
+
+    localStorage.setItem("modeGestion", choixSelectionne.value);
+    adapterMenuModeGestion();
+
+    afficherNotification("Mode de gestion enregistré avec succès !", "succes");
+});
+// ITORA - ADAPTATION DU MENU SELON LE MODE
+
+const menuClients = document.getElementById("menuClients");
+
+function adapterMenuModeGestion() {
+
+    const mode = localStorage.getItem("modeGestion");
+    const pageClients = document.querySelector(".page-clients");
+
+    if (mode === "entreprise") {
+        menuClients.style.display = "none";
+        pageClients.style.display = "none";
+    } else {
+        menuClients.style.display = "flex";
+        pageClients.style.display = "";
+    }
+}
+
+// Appliquer le mode enregistré
+adapterMenuModeGestion();
+
+
+// ==========================
+// CONNEXION ITORA
+// ==========================
+
+const pageConnexion = document.getElementById("pageConnexion");
+const loginForm = document.getElementById("loginForm");
+
+
+loginForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (email === "" || password === "") {
+        afficherNotification("Veuillez remplir tous les champs.", "erreur");
+        return;
+    }
+
+    const rememberMe = document.getElementById("rememberMe").checked;
+
+    if (rememberMe) {
+        localStorage.setItem("itoraConnecte", "true");
+    } else {
+        localStorage.removeItem("itoraConnecte");
+        sessionStorage.setItem("itoraConnecte", "true");
+    }
+    pageConnexion.style.display = "none";
+
+    afficherNotification("Connexion réussie ! Bienvenue sur ITORA.", "succes");
+});
+
+// Vérifier la session au chargement de la page
+// Vérifier si l'utilisateur est connecté
+if (
+    localStorage.getItem("itoraConnecte") === "true" ||
+    sessionStorage.getItem("itoraConnecte") === "true"
+) {
+    pageConnexion.style.display = "none";
+} else {
+    pageConnexion.style.display = "flex";
+}
+// ==========================
+// DECONNEXION ITORA
+// ==========================
+
+const logoutButton = document.getElementById("logoutButton");
+
+logoutButton.addEventListener("click", function () {
+
+    localStorage.removeItem("itoraConnecte");
+    sessionStorage.removeItem("itoraConnecte");
+
+    pageConnexion.style.display = "flex";
+
+    document.getElementById("loginForm").reset();
+
+    afficherNotification("Vous êtes déconnecté.", "info");
+});
+
+// Afficher / masquer le mot de passe
+
+const togglePassword = document.getElementById("togglePassword");
+const loginPassword = document.getElementById("loginPassword");
+
+// Masquer l'œil au départ
+togglePassword.style.display = "none";
+
+// Afficher l'œil quand on écrit
+loginPassword.addEventListener("input", function () {
+    togglePassword.style.display =
+        loginPassword.value.length > 0 ? "block" : "none";
+});
+
+togglePassword.addEventListener("click", function () {
+    if (loginPassword.type === "password") {
+        loginPassword.type = "text";
+
+        togglePassword.innerHTML = `
+            <svg viewBox="0 0 24 24" width="17" height="17"
+                fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M3 3l18 18"/>
+                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a14 14 0 0 1-3.1 3.8"/>
+                <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/>
+            </svg>`;
+    } else {
+        loginPassword.type = "password";
+
+        togglePassword.innerHTML = `
+            <svg viewBox="0 0 24 24" width="17" height="17"
+                fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>`;
+    }
+});
+
+
+// ==========================
+// MOT DE PASSE OUBLIE
+// ==========================
+
+const forgotPassword = document.getElementById("forgotPassword");
+const forgotPasswordModal = document.getElementById("forgotPasswordModal");
+const closeRecovery = document.getElementById("closeRecovery");
+const recoveryButton = document.getElementById("recoveryButton");
+const recoveryEmail = document.getElementById("recoveryEmail");
+
+// Ouvrir la fenêtre
+forgotPassword.addEventListener("click", function (event) {
+    event.preventDefault();
+    forgotPasswordModal.style.display = "flex";
+
+    recoveryEmail.value = document.getElementById("loginEmail").value;
+});
+
+// Fermer la fenêtre
+closeRecovery.addEventListener("click", function () {
+    forgotPasswordModal.style.display = "none";
+});
+
+// Envoyer la demande
+recoveryButton.addEventListener("click", function () {
+    const email = recoveryEmail.value.trim();
+
+    if (email === "") {
+        afficherNotification("Veuillez saisir votre adresse email.", "erreur");
+        return;
+    }
+
+    if (!recoveryEmail.checkValidity()) {
+        afficherNotification("Veuillez saisir une adresse email valide.", "erreur");
+        return;
+    }
+
+    afficherNotification(
+        "Demande enregistrée. La réinitialisation réelle nécessitera un serveur.",
+        "info"
+    );
+
+    forgotPasswordModal.style.display = "none";
+});
+
+
+// ==========================
+// NAVIGATION CONNEXION / INSCRIPTION
+// ==========================
+
+const registerCard = document.getElementById("registerCard");
+const openRegister = document.getElementById("openRegister");
+const backToLogin = document.getElementById("backToLogin");
+
+// Ouvrir l'inscription
+openRegister.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    document.querySelector(".login-card").style.display = "none";
+    forgotPasswordModal.style.display = "none";
+    registerCard.style.display = "block";
+});
+
+// Revenir à la connexion
+backToLogin.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    registerCard.style.display = "none";
+    document.querySelector(".login-card").style.display = "block";
+});
+
+
+// ==========================
+// FORMULAIRE D'INSCRIPTION
+// ==========================
+
+const registerForm = document.getElementById("registerForm");
+
+registerForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const entreprise = document.getElementById("registerCompany").value.trim();
+    const nom = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!entreprise || !nom || !email || !password || !confirmPassword) {
+        afficherNotification("Veuillez remplir tous les champs.", "erreur");
+        return;
+    }
+
+    if (password.length < 8) {
+        afficherNotification("Le mot de passe doit contenir au moins 8 caractères.", "erreur");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        afficherNotification("Les mots de passe ne correspondent pas.", "erreur");
+        return;
+    }
+
+    document.getElementById("loginEmail").value = email;
+
+    registerForm.reset();
+    registerCard.style.display = "none";
+    document.querySelector("#pageConnexion .login-card").style.display = "block";
+
+    afficherNotification("Formulaire validé ! La création réelle du compte nécessitera un serveur.", "succes");
+});
+
+// ==========================
+// MODIFICATION DU PROFIL
+// ==========================
+
+const editProfileBtn = document.getElementById("editProfileBtn");
+const saveProfileBtn = document.getElementById("saveProfileBtn");
+const cancelProfileBtn = document.getElementById("cancelProfileBtn");
+const profileActions = document.getElementById("profileActions");
+const editProfessionalBtn = document.getElementById("editProfessionalBtn");
+const professionalActions = document.getElementById("professionalActions");
+const saveProfessionalBtn = document.getElementById("saveProfessionalBtn");
+const cancelProfessionalBtn = document.getElementById("cancelProfessionalBtn");
+const profileFields = [
+    {
+        display: document.getElementById("profileName"),
+        input: document.getElementById("editProfileName"),
+        defaultValue: "Samuel Bekhit"
+    },
+    {
+        display: document.getElementById("profileEmail"),
+        input: document.getElementById("editProfileEmail"),
+        defaultValue: "Non renseignée"
+    },
+    {
+        display: document.getElementById("profilePhone"),
+        input: document.getElementById("editProfilePhone"),
+        defaultValue: "Non renseigné"
+    },
+    {
+        display: document.getElementById("profileLocation"),
+        input: document.getElementById("editProfileLocation"),
+        defaultValue: "Non renseignée"
+    },
+    {
+        display: document.getElementById("profileCompany"),
+        input: document.getElementById("editProfileCompany"),
+        defaultValue: "ITORA"
+    },
+    {
+        display: document.getElementById("profileJob"),
+        input: document.getElementById("editProfileJob"),
+        defaultValue: "Administrateur"
+    }
+];
+
+const professionalFields = [
+    {
+        display: document.getElementById("profileCompany"),
+        input: document.getElementById("editProfileCompany")
+    },
+    {
+        display: document.getElementById("profileJob"),
+        input: document.getElementById("editProfileJob")
+    },
+    {
+        display: document.getElementById("profileAccountType"),
+        input: document.getElementById("editProfileAccountType")
+    },
+    {
+        display: document.getElementById("profileAccountStatus"),
+        input: document.getElementById("editProfileAccountStatus")
+    }
+];
+
+editProfessionalBtn.addEventListener("click", function () {
+    professionalFields.forEach(function (field) {
+        field.input.value = field.display.textContent;
+        field.input.hidden = false;
+        field.display.hidden = true;
+    });
+
+    professionalActions.hidden = false;
+    editProfessionalBtn.hidden = true;
+});
+// Enregistrer les informations professionnelles
+saveProfessionalBtn.addEventListener("click", function () {
+
+    const champVide = professionalFields.some(function (field) {
+        return field.input.value.trim() === "";
+    });
+
+    if (champVide) {
+        afficherNotification("Veuillez remplir tous les champs.", "erreur");
+        return;
+    }
+
+    // Récupérer les informations déjà enregistrées
+    const profilEnregistre = JSON.parse(
+        localStorage.getItem("itoraProfil") || "[]"
+    );
+
+    // Ajouter les informations professionnelles
+    professionalFields.forEach(function (field, index) {
+        const valeur = field.input.value.trim();
+
+        field.display.textContent = valeur;
+        field.input.hidden = true;
+        field.display.hidden = false;
+
+        profilEnregistre[index + 6] = valeur;
+    });
+
+    // Sauvegarder toutes les informations
+    localStorage.setItem("itoraProfil", JSON.stringify(profilEnregistre));
+
+    professionalActions.hidden = true;
+    editProfessionalBtn.hidden = false;
+
+    afficherNotification("Informations professionnelles sauvegardées.", "succes");
+});
+
+// Annuler les modifications professionnelles
+cancelProfessionalBtn.addEventListener("click", function () {
+
+    professionalFields.forEach(function (field) {
+        field.input.value = field.display.textContent;
+        field.input.hidden = true;
+        field.display.hidden = false;
+    });
+
+    professionalActions.hidden = true;
+    editProfessionalBtn.hidden = false;
+});
+
+// Charger les informations du profil enregistrées
+const profilEnregistre = JSON.parse(
+    localStorage.getItem("itoraProfil")
+);
+
+if (profilEnregistre) {
+
+    // Charger les informations personnelles
+    profileFields.forEach(function (field, index) {
+        if (profilEnregistre[index] !== undefined) {
+            field.display.textContent = profilEnregistre[index];
+        }
+    });
+
+    // Charger les informations professionnelles
+    professionalFields.forEach(function (field, index) {
+        if (profilEnregistre[index + 6] !== undefined) {
+            field.display.textContent = profilEnregistre[index + 6];
+        }
+    });
+}
+
+// Enregistrer les modifications du profil
+saveProfileBtn.addEventListener("click", function () {
+
+    const nouvellesInformations = [];
+
+    const email = document.getElementById("editProfileEmail");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        afficherNotification("Veuillez saisir une adresse e-mail valide.", "erreur");
+        return;
+    }
+
+    const champVide = profileFields.slice(0, 4).some(function (field) {
+        return field.input.value.trim() === "";
+    });
+
+    if (champVide) {
+        afficherNotification("Veuillez remplir tous les champs.", "erreur");
+        return;
+    }
+
+    profileFields.forEach(function (field) {
+        const valeur = field.input.value.trim();
+        field.display.textContent = valeur;
+        nouvellesInformations.push(valeur);
+    });
+
+    if (nouvellesInformations.length !== profileFields.length) {
+        return;
+    }
+
+    localStorage.setItem("itoraProfil", JSON.stringify(nouvellesInformations));
+
+    actualiserIdentiteProfil();
+
+    profileFields.forEach(function (field) {
+        field.input.hidden = true;
+        field.display.hidden = false;
+    });
+
+    profileActions.hidden = true;
+    editProfileBtn.hidden = false;
+
+    afficherNotification("Profil mis à jour avec succès.", "succes");
+});
+// Actualiser l'identité du profil
+function actualiserIdentiteProfil() {
+    const nom = document.getElementById("profileName").textContent.trim();
+
+    document.getElementById("profileIdentityName").textContent = nom;
+    document.getElementById("userNameDisplay").textContent = nom;
+    const initiales = nom
+        .split(" ")
+        .filter(mot => mot.length > 0)
+        .map(mot => mot[0])
+        .join("")
+        .toUpperCase();
+
+    document.getElementById("profileAvatarInitials").textContent = initiales;
+}
+
+actualiserIdentiteProfil();
+// Annuler les modifications du profil
+cancelProfileBtn.addEventListener("click", function () {
+
+    profileFields.forEach(function (field) {
+        field.input.value = field.display.textContent;
+        field.input.hidden = true;
+        field.display.hidden = false;
+    });
+
+    profileActions.hidden = true;
+    editProfileBtn.hidden = false;
+});
+
+// Ouvrir la modification
+editProfileBtn.addEventListener("click", function () {
+
+    profileFields.forEach(function (field) {
+        field.input.value =
+            field.display.textContent === field.defaultValue
+                ? ""
+                : field.display.textContent;
+
+        field.display.hidden = true;
+        field.input.hidden = false;
+    });
+
+    profileActions.hidden = false;
+    editProfileBtn.hidden = true;
+});
+
+// ==========================
+// MODIFICATION DU MOT DE PASSE
+// ==========================
+
+const changePasswordBtn = document.getElementById("changePasswordBtn");
+const passwordModal = document.getElementById("passwordModal");
+const closePasswordModal = document.getElementById("closePasswordModal");
+
+const closePasswordX = document.getElementById("closePasswordX");
+
+changePasswordBtn.addEventListener("click", function () {
+    passwordModal.style.display = "flex";
+});
+
+closePasswordModal.addEventListener("click", function () {
+    passwordModal.style.display = "none";
+    reinitialiserPasswordModal();
+});
+
+closePasswordX.addEventListener("click", function () {
+    passwordModal.style.display = "none";
+    reinitialiserPasswordModal();
+});
+
+passwordModal.addEventListener("click", function (event) {
+    if (event.target === passwordModal) {
+        passwordModal.style.display = "none";
+        reinitialiserPasswordModal();
+    }
+
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && passwordModal.style.display === "flex") {
+        passwordModal.style.display = "none";
+        reinitialiserPasswordModal();
+    }
+});
+
+// Réinitialiser les champs à la fermeture
+function reinitialiserPasswordModal() {
+    ["oldPassword", "newPassword", "confirmNewPassword"].forEach(function (id) {
+        const input = document.getElementById(id);
+        input.value = "";
+        input.type = "password";
+    });
+
+    document.querySelectorAll(".toggle-profile-password").forEach(function (button) {
+        button.textContent = "Afficher";
+    });
+}
+
+// Afficher / masquer les mots de passe du profil
+
+const toggleProfilePasswords = document.querySelectorAll(".toggle-profile-password");
+
+toggleProfilePasswords.forEach(function (button) {
+    button.addEventListener("click", function () {
+        const targetId = button.dataset.target;
+        const passwordInput = document.getElementById(targetId);
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            button.textContent = "Masquer";
+        } else {
+            passwordInput.type = "password";
+            button.textContent = "Afficher";
+        }
+    });
+});
+// Enregistrer le nouveau mot de passe
+const savePasswordBtn = document.getElementById("savePasswordBtn");
+
+savePasswordBtn.addEventListener("click", function () {
+    const ancien = document.getElementById("oldPassword").value;
+    const nouveau = document.getElementById("newPassword").value;
+    const confirmation = document.getElementById("confirmNewPassword").value;
+
+    if (!ancien || !nouveau || !confirmation) {
+        afficherNotification("Veuillez remplir tous les champs.", "erreur");
+        return;
+    }
+
+    if (nouveau.length < 8) {
+        afficherNotification("Le nouveau mot de passe doit contenir au moins 8 caractères.", "erreur");
+        return;
+    }
+
+    if (nouveau !== confirmation) {
+        afficherNotification("Les nouveaux mots de passe ne correspondent pas.", "erreur");
+        return;
+    }
+
+    if (ancien === nouveau) {
+        afficherNotification("Le nouveau mot de passe doit être différent de l'ancien.", "erreur");
+        return;
+    }
+    afficherNotification("Validation réussie. Le changement réel nécessitera un serveur.", "info");
+
+    passwordModal.style.display = "none";
+    reinitialiserPasswordModal();
+
+    document.getElementById("oldPassword").value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmNewPassword").value = "";
+});
+// Ouvrir la page Profil depuis l'icône en haut
+const openProfileBtn = document.getElementById("openProfileBtn");
+
+openProfileBtn.addEventListener("click", function () {
+    document.querySelectorAll(".page-section").forEach(function (page) {
+        page.classList.remove("active");
+    });
+
+    document.getElementById("profil").classList.add("active");
+});
+// ==========================
+// NAVIGATION DU PROFIL
+// ==========================
+
+const profileTabs = document.querySelectorAll(".profile-tab");
+const profileTabContents = document.querySelectorAll(".profile-tab-content");
+
+profileTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+
+        // Retirer la sélection actuelle
+        profileTabs.forEach(function (item) {
+            item.classList.remove("active");
+        });
+
+        profileTabContents.forEach(function (content) {
+            content.classList.remove("active");
+        });
+
+        // Activer la rubrique sélectionnée
+        tab.classList.add("active");
+
+        const target = document.getElementById(tab.dataset.tab);
+
+        if (target) {
+            target.classList.add("active");
+        }
+    });
 });
