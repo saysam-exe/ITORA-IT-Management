@@ -32,8 +32,6 @@ Important : ITORA est actuellement un prototype front-end. Certaines fonctionnal
 
 ## Objectif du projet
 
-## Objectif du projet
-
 L'objectif d'ITORA est de développer une plateforme SaaS professionnelle permettant de centraliser la gestion du parc informatique et la communication entre les entreprises.
 
 Le projet vise à simplifier le suivi des équipements, la gestion des incidents, l'organisation des interventions et la collaboration entre les clients, les techniciens et les prestataires informatiques.
